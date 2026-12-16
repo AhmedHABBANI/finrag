@@ -35,7 +35,7 @@ FinanceBench est un benchmark public de questions-réponses financières sur des
   - extraction d'un chiffre précis ;
   - calcul à partir de plusieurs chiffres ;
   - raisonnement financier, comme expliquer une évolution.
-- **État des documents** : vérifié le 16 décembre 2026, les 368 PDF du dépôt s'ouvrent et contiennent du texte (54 120 pages). 8 d'entre eux n'ont pas de fiche descriptive et devront être complétés à la main.
+- **État des documents** : vérifié le 16 décembre 2026, 366 des 368 PDF du dépôt sont lisibles (53 901 pages). Deux 8-K d'Intel sont tronqués et exclus ; aucune question ne les utilise. 8 PDF n'ont pas de fiche descriptive et devront être complétés à la main.
 - **Licence** : CC BY-NC 4.0, utilisation non commerciale. Ça convient pour un projet de portfolio, mais pas pour un usage commercial.
 - **Accès** :
   - GitHub : https://github.com/patronus-ai/financebench
@@ -52,7 +52,7 @@ FinanceBench est un benchmark public de questions-réponses financières sur des
 
 ## Choix retenus
 
-- **Recherche dans tout le corpus** : l'assistant cherche dans les 368 rapports à la fois, sans qu'on lui indique le bon. C'est la situation réelle d'un analyste. Le cas « bon rapport fourni » est mesuré à part, pour distinguer les erreurs de recherche des erreurs de réponse.
+- **Recherche dans tout le corpus** : l'assistant cherche dans les 366 rapports lisibles à la fois, sans qu'on lui indique le bon. C'est la situation réelle d'un analyste. Le cas « bon rapport fourni » est mesuré à part, pour distinguer les erreurs de recherche des erreurs de réponse.
 - **Modèles** : modèles du catalogue NVIDIA (build.nvidia.com) accessibles gratuitement. Le modèle qui évalue les réponses est d'une autre famille que celui qui les produit.
 - **Interface web** : une vraie interface pour analyste, dont l'expérience utilisateur fait partie du projet.
 - **Positionnement** : IA appliquée à la finance. L'exactitude des chiffres, la traçabilité et l'abstention passent avant le nombre de fonctionnalités.

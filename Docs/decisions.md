@@ -17,8 +17,9 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 ## 2026-12-16 — Corpus complet
 - **Choix** : indexer les 368 PDF, pas seulement les 84 cités par les questions.
 - **Pourquoi** : plus réaliste, et proche du réglage « base partagée » de la littérature, donc comparable. Les 284 autres rapports servent de distracteurs.
-- **Constaté** : 54 120 pages, 27,6 millions de mots, 530 pages presque vides, aucun PDF illisible, 8 PDF sans métadonnées.
-- **Repères publiés, de source secondaire, à vérifier dans les articles** : 19 % de bonnes réponses pour la base partagée d'origine (2023) ; 42 à 55 % pour des travaux ultérieurs.
+- **Constaté** : 366 PDF indexés, 53 901 pages. `INTEL_2023_8K_dated-2023-02-10` et `INTEL_2023_8K_dated-2023-08-16` sont tronqués : PDFium les refuse, ils sont exclus. Aucune question ne les utilise. 8 PDF n'ont pas de métadonnées.
+- **Repère de 2023**, calculé depuis les notes humaines publiées par FinanceBench : GPT-4 Turbo obtient 29/150 (19,3 %) en base partagée et 75/150 (50 %) avec le bon rapport fourni.
+- **Repères ultérieurs, de source secondaire, à vérifier** : 42 à 55 % en base partagée.
 
 ## 2026-12-16 — Modèles NVIDIA gratuits
 - **Choix** : API compatible OpenAI `https://integrate.api.nvidia.com/v1`.
@@ -26,5 +27,19 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Risques** : limite d'environ 40 requêtes par minute selon des sources tierces, à lire dans le compte ; catalogue changeant ; conditions d'une démo publique non vérifiées.
 - **Parades** : mettre en cache chaque réponse du modèle, enregistrer l'identifiant du modèle avec chaque résultat, garder le modèle configurable.
 
+## 2026-12-16 — Référence simple (étape 1)
+- **Choix** : une page = une unité de recherche et de citation ; BM25 sur le texte brut ; 10 pages données au modèle ; un seul appel, sans outil de calcul. Réponse : `nemotron-3-ultra`. Juge : `qwen4-35b`. PDFium plutôt que PyMuPDF, pour sa licence permissive.
+- **Réglages mesurés** : `shared` (tout le corpus) et `single` (bon rapport fourni). Dans FinanceBench, « oracle » désigne autre chose : la bonne page fournie.
+- **Juge** : 97,3 % d'accord avec les notes humaines sur 150 réponses (75 justes, 75 fausses) ; 4 désaccords.
+- **Séparation dev / test** : par entreprise, 45 / 105 questions. Les réglages se font sur dev. Dev est plus facile que test avec la référence (13/45 contre 14/105) : ne pas comparer l'un à l'autre. Les erreurs des deux groupes ont été lues lors de l'analyse de la référence.
+
+### Enseignements
+- La recherche est le premier frein : toutes les pages de preuve sont trouvées pour 18 questions sur 150 en `shared`, 61 sur 150 en `single`. Quand elles le sont, 16/18 et 50/61 réponses sont justes.
+- Les questions `metrics-generated` échouent presque toutes en `shared` (1/50) : leurs longues consignes noient le nom de l'entreprise et l'année.
+- L'exercice fiscal est ambigu : pour Ulta Beauty, FinanceBench appelle FY2023 ce que l'entreprise appelle fiscal 2022.
+- L'absence est mal interprétée : si la page de garde ne liste aucune dette cotée, la réponse attendue est « aucune », pas une abstention.
+- Quelques réponses de référence sont discutables (par exemple la scission d'Upjohn par Pfizer au T2 2023). Elles ne sont pas modifiées.
+- `citation_hit` est une borne basse : un même chiffre figure souvent sur plusieurs pages ou dans le rapport d'une autre année.
+
 ## Ouvert
-- Clé API et limites réelles du compte, technologie de l'interface, hébergement de la démo, langue du README, échéance.
+- Technologie de l'interface, hébergement de la démo, langue du README, échéance.

@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-16T20:54:17+00:00",
+  "setting": "single",
+  "k": 10,
+  "questions": 150,
+  "answer_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "judge_model": "qwen/qwen4-35b-a3b",
+  "retrieval": {
+    "doc@1": 1.0,
+    "page@1": 0.113,
+    "all_pages@1": 0.113,
+    "doc@5": 1.0,
+    "page@5": 0.307,
+    "all_pages@5": 0.28,
+    "doc@10": 1.0,
+    "page@10": 0.467,
+    "all_pages@10": 0.407,
+    "doc@20": 1.0,
+    "page@20": 0.627,
+    "all_pages@20": 0.547,
+    "doc@50": 1.0,
+    "page@50": 0.787,
+    "all_pages@50": 0.727
+  },
+  "answers": {
+    "all": {
+      "n": 150,
+      "correct": 71,
+      "incorrect": 13,
+      "abstain": 66,
+      "error": 0
+    },
+    "accuracy": 0.473,
+    "accuracy_when_answered": 0.845,
+    "citation_hit": 0.69,
+    "citations_valid": 1.0,
+    "by_type": {
+      "domain-relevant": {
+        "n": 50,
+        "correct": 17,
+        "incorrect": 4,
+        "abstain": 29,
+        "error": 0
+      },
+      "metrics-generated": {
+        "n": 50,
+        "correct": 25,
+        "incorrect": 1,
+        "abstain": 24,
+        "error": 0
+      },
+      "novel-generated": {
+        "n": 50,
+        "correct": 29,
+        "incorrect": 8,
+        "abstain": 13,
+        "error": 0
+      }
+    },
+    "by_split": {
+      "dev": {
+        "n": 45,
+        "correct": 28,
+        "incorrect": 3,
+        "abstain": 14,
+        "error": 0
+      },
+      "test": {
+        "n": 105,
+        "correct": 43,
+        "incorrect": 10,
+        "abstain": 52,
+        "error": 0
+      }
+    },
+    "by_evidence_retrieved": {
+      "True": {
+        "n": 61,
+        "correct": 50,
+        "incorrect": 5,
+        "abstain": 6,
+        "error": 0
+      },
+      "False": {
+        "n": 89,
+        "correct": 21,
+        "incorrect": 8,
+        "abstain": 60,
+        "error": 0
+      }
+    },
+    "parse_errors": 0,
+    "median_seconds": 13.899999999999999,
+    "median_tokens": 10753.5
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "judge_model": "qwen/qwen4-35b-a3b",
+  "n": 150,
+  "agreement": 0.973,
+  "human_correct_judge_incorrect": 3,
+  "human_incorrect_judge_correct": 1
+}

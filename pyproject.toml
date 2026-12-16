@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "Assistant de questions-réponses sur rapports financiers, évalué sur FinanceBench"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "bm25s>=0.3.17",
+    "httpx>=0.29.0",
+    "numpy>=2.4.6",
+    "pypdfium2>=5.15.2",
+]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
