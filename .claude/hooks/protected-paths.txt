@@ -1,0 +1,8 @@
+# Chemins que Claude ne doit jamais modifier : une regex étendue par ligne,
+# testée contre le chemin du fichier (absolu ou relatif).
+# Utiliser [/\\] comme séparateur pour couvrir Windows (\) et Linux/macOS (/).
+# Les lignes vides et celles commençant par # sont ignorées.
+
+(^|[/\\])\.env($|\.)
+# (^|[/\\])config[/\\]prod([/\\]|$)
+# (^|[/\\])migrations[/\\]

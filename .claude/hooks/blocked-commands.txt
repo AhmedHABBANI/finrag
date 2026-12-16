@@ -1,0 +1,9 @@
+# Commandes Bash interdites : une regex étendue (grep -E) par ligne.
+# Les lignes vides et celles commençant par # sont ignorées.
+# Décommenter ou ajouter selon le projet.
+
+# git push.*(main|master)
+git push.*(--force|-f( |$))
+# rm -rf (/|~|\*|\.( |$))
+git reset --hard
+# DROP (TABLE|DATABASE)

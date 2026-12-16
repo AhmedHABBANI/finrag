@@ -1,0 +1,21 @@
+# finrag
+Assistant de questions-réponses sur rapports financiers (10-K, 10-Q, 8-K), avec citations et abstention, évalué sur FinanceBench. Projet de portfolio.
+
+## Commandes
+- Installer : `uv sync`
+- Vérifier : `bash checks/check.sh` (doit passer avant de considérer un travail comme terminé)
+
+## Ce qu'on fait différemment
+- `evidence_page_num` de FinanceBench commence à 0 ; toute page affichée à l'utilisateur commence à 1.
+
+## Erreurs récurrentes
+<!-- Ajouter une ligne quand Claude fait deux fois la même erreur. -->
+
+## Limites
+- Les réponses et extraits de référence de FinanceBench servent uniquement à l'évaluation : jamais dans l'index, les prompts ou les exemples.
+- Tout chiffre de performance publié vient d'une exécution enregistrée, jamais d'une estimation.
+- Les PDF et le jeu de données (CC BY-NC 4.0) ne sont pas commités : ils vont dans `data/`, ignoré par git.
+
+## Où trouver quoi
+- Lis `Docs/Projet_Assistant_Recherche_Rapports_Financiers.md` pour le besoin et les mesures attendues
+- Lis `Docs/decisions.md` avant de changer une dépendance ou un choix d'architecture
