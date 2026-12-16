@@ -35,7 +35,7 @@ FinanceBench est un benchmark public de questions-réponses financières sur des
   - extraction d'un chiffre précis ;
   - calcul à partir de plusieurs chiffres ;
   - raisonnement financier, comme expliquer une évolution.
-- **Point d'attention** : une partie des questions renvoie à des documents cassés ou manquants. Il faut les identifier et documenter comment elles sont traitées.
+- **État des documents** : vérifié le 16 décembre 2026, les 368 PDF du dépôt s'ouvrent et contiennent du texte (54 120 pages). 8 d'entre eux n'ont pas de fiche descriptive et devront être complétés à la main.
 - **Licence** : CC BY-NC 4.0, utilisation non commerciale. Ça convient pour un projet de portfolio, mais pas pour un usage commercial.
 - **Accès** :
   - GitHub : https://github.com/patronus-ai/financebench
@@ -50,3 +50,23 @@ FinanceBench est un benchmark public de questions-réponses financières sur des
 - **Comparaison** avec une approche de référence simple.
 - **Coût et temps de réponse**, à titre indicatif.
 
+## Choix retenus
+
+- **Recherche dans tout le corpus** : l'assistant cherche dans les 368 rapports à la fois, sans qu'on lui indique le bon. C'est la situation réelle d'un analyste. Le cas « bon rapport fourni » est mesuré à part, pour distinguer les erreurs de recherche des erreurs de réponse.
+- **Modèles** : modèles du catalogue NVIDIA (build.nvidia.com) accessibles gratuitement. Le modèle qui évalue les réponses est d'une autre famille que celui qui les produit.
+- **Interface web** : une vraie interface pour analyste, dont l'expérience utilisateur fait partie du projet.
+- **Positionnement** : IA appliquée à la finance. L'exactitude des chiffres, la traçabilité et l'abstention passent avant le nombre de fonctionnalités.
+
+## Exigences propres à la finance
+
+- Les calculs sont faits par du code, pas par le modèle. La formule et les chiffres d'entrée sont affichés, chacun avec sa source.
+- L'unité (milliers, millions), la devise et l'exercice fiscal sont explicites dans chaque réponse chiffrée.
+- L'abstention est testée avec des questions dont la réponse est absente du corpus, ajoutées aux 150 questions de FinanceBench.
+
+## Expérience utilisateur visée
+
+1. L'utilisateur pose sa question ; l'entreprise et la période comprises par l'assistant sont affichées et corrigibles.
+2. La réponse courte vient en premier, suivie du calcul détaillé s'il y en a un.
+3. Un clic sur une citation ouvre le PDF à la bonne page, passage surligné.
+4. En cas d'abstention, l'assistant dit ce qu'il a cherché et ce qui manque.
+5. Une page présente les résultats de l'évaluation, erreurs comprises.
