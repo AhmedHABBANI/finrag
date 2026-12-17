@@ -4,13 +4,14 @@ Assistant de questions-réponses sur rapports financiers (10-K, 10-Q, 8-K), avec
 ## Commandes
 - Installer : `uv sync`
 - Vérifier : `bash checks/check.sh` (doit passer avant de considérer un travail comme terminé)
-- Évaluer : `uv run python -m finrag.evaluate --setting shared|single --name <nom>` (réponses en cache dans `data/cache/`)
+- Évaluer : `uv run python -m finrag.evaluate --variant bm25|targeted|hybrid|rerank --split dev --name <nom>` (réponses en cache dans `data/cache/`)
 
 ## Ce qu'on fait différemment
 - `evidence_page_num` de FinanceBench commence à 0 ; toute page affichée à l'utilisateur commence à 1.
 - Les réglages se font sur le groupe `dev` de `bench.py` ; `test` ne sert qu'au score final.
 
 ## Erreurs récurrentes
+- Les modèles renvoient des formats variables (`8`, `"8"`, `["8"]`) : tolérer et tester le format, et vérifier qu'un composant agit vraiment avant de conclure sur son effet.
 <!-- Ajouter une ligne quand Claude fait deux fois la même erreur. -->
 
 ## Limites

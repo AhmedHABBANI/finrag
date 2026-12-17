@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-17T00:04:35+00:00",
+  "variant": "hybrid",
+  "setting": "shared",
+  "split": "all",
+  "k": 10,
+  "questions": 150,
+  "answer_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "judge_model": "qwen/qwen4-35b-a3b",
+  "retrieval": {
+    "doc@1": 0.847,
+    "page@1": 0.44,
+    "all_pages@1": 0.307,
+    "doc@5": 0.947,
+    "page@5": 0.76,
+    "all_pages@5": 0.66,
+    "doc@10": 0.973,
+    "page@10": 0.853,
+    "all_pages@10": 0.8,
+    "doc@20": 0.993,
+    "page@20": 0.913,
+    "all_pages@20": 0.88,
+    "doc@50": 1.0,
+    "page@50": 0.953,
+    "all_pages@50": 0.947
+  },
+  "answers": {
+    "all": {
+      "n": 150,
+      "correct": 119,
+      "incorrect": 21,
+      "abstain": 10,
+      "error": 0
+    },
+    "accuracy": 0.793,
+    "accuracy_when_answered": 0.85,
+    "citation_hit": 0.764,
+    "citations_valid": 1.0,
+    "by_type": {
+      "domain-relevant": {
+        "n": 50,
+        "correct": 36,
+        "incorrect": 10,
+        "abstain": 4,
+        "error": 0
+      },
+      "metrics-generated": {
+        "n": 50,
+        "correct": 46,
+        "incorrect": 2,
+        "abstain": 2,
+        "error": 0
+      },
+      "novel-generated": {
+        "n": 50,
+        "correct": 37,
+        "incorrect": 9,
+        "abstain": 4,
+        "error": 0
+      }
+    },
+    "by_split": {
+      "dev": {
+        "n": 45,
+        "correct": 36,
+        "incorrect": 6,
+        "abstain": 3,
+        "error": 0
+      },
+      "test": {
+        "n": 105,
+        "correct": 83,
+        "incorrect": 15,
+        "abstain": 7,
+        "error": 0
+      }
+    },
+    "by_evidence_retrieved": {
+      "True": {
+        "n": 120,
+        "correct": 103,
+        "incorrect": 14,
+        "abstain": 3,
+        "error": 0
+      },
+      "False": {
+        "n": 30,
+        "correct": 16,
+        "incorrect": 7,
+        "abstain": 7,
+        "error": 0
+      }
+    },
+    "parse_errors": 0,
+    "median_seconds": 20.405,
+    "median_tokens": 10125.0
+  }
+}

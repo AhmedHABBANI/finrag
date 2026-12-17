@@ -79,14 +79,16 @@ class BM25Index:
         with pages.open(encoding="utf-8") as f:
             return cls([json.loads(line) for line in f], bm25s.BM25.load(index))
 
-    def search(self, query: str, k: int, docs: set[str] | None = None) -> list[dict]:
-        """Renvoie les k meilleures pages ; `docs` restreint la recherche à ces documents."""
+    def scores(self, query: str) -> np.ndarray:
+        """Score BM25 de chaque page."""
         tokens = [
             t for t in dict.fromkeys(tokenize(query)) if t in self.bm25.vocab_dict
         ]
-        if not tokens:
-            return []
-        scores = self.bm25.get_scores(tokens)
+        return self.bm25.get_scores(tokens) if tokens else np.zeros(len(self.pages))
+
+    def search(self, query: str, k: int, docs: set[str] | None = None) -> list[dict]:
+        """Renvoie les k meilleures pages ; `docs` restreint la recherche à ces documents."""
+        scores = self.scores(query)
         if docs is not None:
             scores = np.where(np.isin(self.docs, list(docs)), scores, 0)
         best = np.argsort(-scores, kind="stable")[:k]

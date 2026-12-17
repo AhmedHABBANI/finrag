@@ -2,7 +2,7 @@
 
 Exemples :
     uv run python -m finrag.evaluate --retrieval-only
-    uv run python -m finrag.evaluate --setting shared --name baseline-shared
+    uv run python -m finrag.evaluate --variant hybrid --split dev --name essai
 """
 
 import argparse
@@ -16,20 +16,24 @@ from finrag.answer import answer
 from finrag.bench import load_questions
 from finrag.config import ANSWER_MODEL, JUDGE_MODEL, RESULTS
 from finrag.judge import judge
-from finrag.retrieval import BM25Index
+from finrag.search import VARIANTS, Searcher
 
 
-def search(index: BM25Index, q: dict, k: int, setting: str) -> list[dict]:
+def search(searcher: Searcher, q: dict, k: int, setting: str) -> list[dict]:
     # « single » : le bon rapport est fourni. « shared » : recherche dans tout le corpus.
     docs = {d for d, _ in q["evidence"]} if setting == "single" else None
-    return index.search(q["question"], k, docs)
+    return searcher.search(q["question"], k, docs)
 
 
-def retrieval_metrics(index: BM25Index, questions: list[dict], setting: str) -> dict:
+def retrieval_metrics(searcher: Searcher, questions: list[dict], setting: str) -> dict:
     hits = Counter()
     ks = (1, 5, 10, 20, 50)
-    for q in questions:
-        found = [(p["doc"], p["page"]) for p in search(index, q, max(ks), setting)]
+    with ThreadPoolExecutor(8) as pool:
+        results = list(
+            pool.map(lambda q: search(searcher, q, max(ks), setting), questions)
+        )
+    for q, pages in zip(questions, results, strict=True):
+        found = [(p["doc"], p["page"]) for p in pages]
         gold = set(q["evidence"])
         for k in ks:
             top = set(found[:k])
@@ -39,8 +43,8 @@ def retrieval_metrics(index: BM25Index, questions: list[dict], setting: str) -> 
     return {name: round(n / len(questions), 3) for name, n in hits.items()}
 
 
-def run_question(index: BM25Index, q: dict, k: int, setting: str) -> dict:
-    pages = search(index, q, k, setting)
+def run_question(searcher: Searcher, q: dict, k: int, setting: str) -> dict:
+    pages = search(searcher, q, k, setting)
     retrieved = {(p["doc"], p["page"]) for p in pages}
     gold = set(q["evidence"])
     row = {
@@ -111,6 +115,10 @@ def types(rows: list[dict]) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--setting", choices=("shared", "single"), default="shared")
+    parser.add_argument("--variant", choices=VARIANTS, default=VARIANTS[-1])
+    parser.add_argument(
+        "--split", choices=("dev", "test"), help="par défaut : les deux"
+    )
     parser.add_argument("--retrieval-only", action="store_true")
     parser.add_argument("--k", type=int, default=10)
     parser.add_argument("--limit", type=int)
@@ -118,14 +126,16 @@ def main() -> None:
     parser.add_argument("--name", help="enregistre l'exécution dans results/<name>/")
     args = parser.parse_args()
 
-    questions = load_questions()[: args.limit]
-    index = BM25Index.load()
-    metrics = {"retrieval": retrieval_metrics(index, questions, args.setting)}
+    questions = [q for q in load_questions() if args.split in (None, q["split"])][
+        : args.limit
+    ]
+    searcher = Searcher(args.variant)
+    metrics = {"retrieval": retrieval_metrics(searcher, questions, args.setting)}
     rows = []
     if not args.retrieval_only:
         with ThreadPoolExecutor(args.workers) as pool:
             for row in pool.map(
-                lambda q: run_question(index, q, args.k, args.setting), questions
+                lambda q: run_question(searcher, q, args.k, args.setting), questions
             ):
                 rows.append(row)
                 print(
@@ -139,9 +149,12 @@ def main() -> None:
 
     report = {
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "variant": args.variant,
         "setting": args.setting,
+        "split": args.split or "all",
         "k": args.k,
         "questions": len(questions),
+        "rerank_failures": len(searcher.rerank_failures),
         "answer_model": None if args.retrieval_only else ANSWER_MODEL,
         "judge_model": None if args.retrieval_only else JUDGE_MODEL,
         **metrics,

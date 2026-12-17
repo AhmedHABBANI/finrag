@@ -41,5 +41,21 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - Quelques réponses de référence sont discutables (par exemple la scission d'Upjohn par Pfizer au T2 2023). Elles ne sont pas modifiées.
 - `citation_hit` est une borne basse : un même chiffre figure souvent sur plusieurs pages ou dans le rapport d'une autre année.
 
+## 2026-12-17 — Recherche (étape 2)
+- **Choix** : variante `rerank` : analyse de la question, BM25 + vecteurs fusionnés par rang (RRF), puis reclassement des 40 premières pages. Même prompt de réponse qu'à l'étape 1, pour isoler l'effet de la recherche.
+- **Catalogue** : entreprise, type et période viennent du nom de fichier. L'entreprise filtre ; la période et le type favorisent sans exclure. Sans année dans la question, le rapport le plus récent est favorisé.
+- **Unité** : la page reste le chunk, précédée d'une ligne « entreprise, type, exercice » pour les vecteurs (`nemotron-3.5-embed-1b`, 1 024 dimensions).
+- **Sélection** : règle fixée avant la mesure, à exactitude égale sur dev on garde le plus simple. Dev : 13, 30, 36 et 38 justes sur 45 pour `bm25`, `targeted`, `hybrid` et `rerank`.
+- **Résultat** : 122/150, dont 84/105 sur test. `hybrid` fait 119/150 : 7 questions gagnées et 4 perdues par le reclassement, écart non concluant.
+- **Robustesse** : le reclassement a échoué sur 6 questions sur 150 (réponse coupée) ; le classement fusionné sert alors de repli. Le rapport compte ces échecs.
+- **Temps** : `median_seconds` ne couvre que la réponse (19 s). Sur dev, l'analyse de la question prend environ 20 s et le reclassement 22 s, attente de débit comprise. Trop lent pour l'interface : à traiter, `hybrid` étant le repli rapide.
+
+### Erreurs restantes (28 sur 150)
+- **Définition financière différente de la référence** : quick ratio, fonds de roulement, intensité capitalistique. Afficher la formule et ses entrées rendrait l'écart visible.
+- **Abstention à tort quand l'absence est la réponse** : dette cotée d'American Express.
+- **Entreprise absente de la question** : « What drove the reduction in SG&A… in FY2023? » reçoit une réponse sur Amcor au lieu d'Ulta Beauty. L'assistant devrait demander l'entreprise.
+- **Mauvaise période ou mauvais rapport** : « this 10K report » sans année, acquisitions de Pfizer.
+- **Référence discutable** : scission d'Upjohn, terminée en 2020 selon le rapport. Non modifiée.
+
 ## Ouvert
 - Technologie de l'interface, hébergement de la démo, langue du README, échéance.

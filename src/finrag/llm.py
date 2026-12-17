@@ -24,12 +24,50 @@ def _wait_for_slot() -> None:
     time.sleep(slot - now)
 
 
-def chat(
-    model: str, messages: list[dict], max_tokens: int = 8000, attempts: int = 5
-) -> dict:
+class IncompleteResponse(Exception):
+    """Réponse vide ou coupée : à redemander."""
+
+
+def post(path: str, body: dict, check=None, attempts: int = 5) -> dict:
+    """Appelle l'API avec reprises. `check` peut lever IncompleteResponse pour relancer."""
+    error = ""
+    for attempt in range(attempts):
+        _wait_for_slot()
+        try:
+            response = httpx.post(
+                f"{API_URL}/{path}",
+                json=body,
+                headers={"Authorization": f"Bearer {api_key()}"},
+                timeout=240,
+            )
+            if response.status_code == 200:
+                data = response.json()
+                if check:
+                    check(data)
+                return data
+            error = f"HTTP {response.status_code}: {response.text[:200]}"
+            if response.status_code not in RETRY_STATUS:
+                break
+        except (httpx.TransportError, IncompleteResponse) as exc:
+            error = f"{type(exc).__name__} {exc}"
+        time.sleep(min(60, 5 * 2**attempt))
+    raise RuntimeError(f"{body['model']} : {error}")
+
+
+def _check_complete(data: dict) -> None:
+    choice = data["choices"][0]
+    if choice["finish_reason"] == "length":
+        # À température 0, redemander donnerait presque toujours la même coupure.
+        raise RuntimeError(f"{data.get('model')} : réponse coupée par max_tokens")
+    if not choice["message"].get("content") or choice["finish_reason"] != "stop":
+        raise IncompleteResponse(choice["finish_reason"])
+
+
+def chat(model: str, messages: list[dict], max_tokens: int = 8000) -> dict:
     """Renvoie {content, finish_reason, usage, seconds}. Seules les réponses complètes sont gardées.
 
-    `seconds` est la durée de l'appel d'origine, même quand la réponse vient du cache.
+    `seconds` est la durée de l'appel d'origine, même quand la réponse vient du cache. Elle
+    comprend l'attente due à la limite de débit et les éventuelles reprises.
     """
     body = {
         "model": model,
@@ -42,42 +80,17 @@ def chat(
     if cached.exists():
         return json.loads(cached.read_text(encoding="utf-8"))
 
-    error = ""
-    for attempt in range(attempts):
-        _wait_for_slot()
-        start = time.monotonic()
-        try:
-            response = httpx.post(
-                f"{API_URL}/chat/completions",
-                json=body,
-                headers={"Authorization": f"Bearer {api_key()}"},
-                timeout=240,
-            )
-        except httpx.TransportError as exc:
-            error = type(exc).__name__
-        else:
-            if response.status_code == 200:
-                data = response.json()
-                choice = data["choices"][0]
-                result = {
-                    "content": choice["message"].get("content") or "",
-                    "finish_reason": choice["finish_reason"],
-                    "usage": data.get("usage") or {},
-                    "seconds": round(time.monotonic() - start, 2),
-                }
-                if result["content"] and result["finish_reason"] == "stop":
-                    LLM_CACHE.mkdir(parents=True, exist_ok=True)
-                    cached.write_text(
-                        json.dumps(result, ensure_ascii=False), encoding="utf-8"
-                    )
-                    return result
-                error = f"réponse incomplète ({result['finish_reason']})"
-            else:
-                error = f"HTTP {response.status_code}: {response.text[:200]}"
-                if response.status_code not in RETRY_STATUS:
-                    break
-        time.sleep(min(60, 5 * 2**attempt))
-    raise RuntimeError(f"{model} : {error}")
+    start = time.monotonic()
+    data = post("chat/completions", body, _check_complete)
+    result = {
+        "content": data["choices"][0]["message"]["content"],
+        "finish_reason": "stop",
+        "usage": data.get("usage") or {},
+        "seconds": round(time.monotonic() - start, 2),
+    }
+    LLM_CACHE.mkdir(parents=True, exist_ok=True)
+    cached.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    return result
 
 
 def parse_json(text: str) -> dict | None:

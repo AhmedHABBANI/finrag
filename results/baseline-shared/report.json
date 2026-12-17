@@ -1,6 +1,8 @@
 {
   "date": "2026-12-16T20:46:25+00:00",
+  "variant": "bm25",
   "setting": "shared",
+  "split": "all",
   "k": 10,
   "questions": 150,
   "answer_model": "nvidia/nemotron-3-ultra-550b-a55b",

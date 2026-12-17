@@ -8,12 +8,18 @@ DATA = ROOT / "data"
 BENCH = DATA / "financebench"
 PAGES = DATA / "processed" / "pages.jsonl"
 INDEX = DATA / "index" / "bm25"
+VECTORS = DATA / "index" / "vectors.npy"
+QUERY_CACHE = DATA / "cache" / "queries"
 LLM_CACHE = DATA / "cache" / "llm"
 RESULTS = ROOT / "results"
 
 API_URL = "https://integrate.api.nvidia.com/v1"
 ANSWER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 JUDGE_MODEL = "qwen/qwen4-35b-a3b"  # autre famille que le modèle qui répond
+EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"
+EMBED_DIM = 1024
+PLAN_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"  # comprend la question
+RERANK_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 REQUESTS_PER_MINUTE = 35
 
 
