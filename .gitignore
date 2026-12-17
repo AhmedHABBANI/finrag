@@ -8,4 +8,5 @@ dist/
 .env.*
 !.env.example
 data/
-.claude/settings.local.json
+.claude/
+CLAUDE.md
