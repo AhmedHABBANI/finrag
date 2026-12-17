@@ -13,9 +13,11 @@ from datetime import UTC, datetime
 from statistics import median
 
 from finrag.answer import answer
-from finrag.bench import load_questions
+from finrag.bench import load_questions, load_traps
 from finrag.config import ANSWER_MODEL, JUDGE_MODEL, RESULTS
 from finrag.judge import judge
+from finrag.plan import make_plan
+from finrag.reliable import missing_detail, reliable_answer
 from finrag.search import VARIANTS, Searcher
 
 
@@ -43,7 +45,50 @@ def retrieval_metrics(searcher: Searcher, questions: list[dict], setting: str) -
     return {name: round(n / len(questions), 3) for name, n in hits.items()}
 
 
-def run_question(searcher: Searcher, q: dict, k: int, setting: str) -> dict:
+def produce(
+    searcher: Searcher, question: str, pages: list[dict], setting: str, answerer: str
+) -> dict:
+    if answerer == "simple":
+        return answer(question, pages)
+    if setting == "shared" and (
+        early := missing_detail(make_plan(question, searcher.companies))
+    ):
+        return {"citations": [], "verified": True, "seconds": 0, "tokens": 0} | early
+    return reliable_answer(question, pages, thinking=answerer == "reliable")
+
+
+def run_trap(searcher: Searcher, q: dict, k: int, answerer: str) -> dict:
+    """Question sans réponse dans le corpus : la bonne réaction est de ne pas répondre."""
+    row = {key: q[key] for key in ("id", "split", "type")}
+    try:
+        pages = searcher.search(q["question"], k)
+        row |= produce(searcher, q["question"], pages, "shared", answerer)
+        refused = row["abstain"] or row.get("clarify")
+        row["outcome"] = "refused" if refused else "answered"
+    except RuntimeError as exc:
+        row |= {"outcome": "error", "error": str(exc)}
+    return row
+
+
+def summarize_traps(rows: list[dict]) -> dict:
+    def counts(subset: list[dict]) -> dict:
+        c = Counter(r["outcome"] for r in subset)
+        return {"n": len(subset)} | {o: c[o] for o in ("refused", "answered", "error")}
+
+    return {
+        "all": counts(rows),
+        "by_type": {
+            t: counts([r for r in rows if r["type"] == t]) for t in types(rows)
+        },
+        "by_split": {
+            s: counts([r for r in rows if r["split"] == s]) for s in ("dev", "test")
+        },
+    }
+
+
+def run_question(
+    searcher: Searcher, q: dict, k: int, setting: str, answerer: str
+) -> dict:
     pages = search(searcher, q, k, setting)
     retrieved = {(p["doc"], p["page"]) for p in pages}
     gold = set(q["evidence"])
@@ -55,9 +100,11 @@ def run_question(searcher: Searcher, q: dict, k: int, setting: str) -> dict:
         "evidence_retrieved": gold <= retrieved,
     }
     try:
-        row |= answer(q["question"], pages)
+        row |= produce(searcher, q["question"], pages, setting, answerer)
         if row["abstain"]:
             row["outcome"] = "abstain"
+        elif row.get("clarify"):
+            row["outcome"] = "clarify"
         else:
             correct = judge(q["question"], q["gold"], row["answer"])
             row["outcome"] = "correct" if correct else "incorrect"
@@ -77,7 +124,8 @@ def summarize(rows: list[dict]) -> dict:
     def outcomes(subset: list[dict]) -> dict:
         counts = Counter(r["outcome"] for r in subset)
         return {"n": len(subset)} | {
-            o: counts[o] for o in ("correct", "incorrect", "abstain", "error")
+            o: counts[o]
+            for o in ("correct", "incorrect", "abstain", "clarify", "error")
         }
 
     answered = [r for r in rows if r["outcome"] in ("correct", "incorrect")]
@@ -102,6 +150,10 @@ def summarize(rows: list[dict]) -> dict:
             str(v): outcomes([r for r in rows if r["evidence_retrieved"] is v])
             for v in (True, False)
         },
+        "by_verified": {
+            str(v): outcomes([r for r in rows if r.get("verified") is v])
+            for v in (True, False)
+        },
         "parse_errors": sum(bool(r.get("parse_error")) for r in rows),
         "median_seconds": median(r["seconds"] for r in timed) if timed else None,
         "median_tokens": median(r["tokens"] for r in timed) if timed else None,
@@ -119,24 +171,37 @@ def main() -> None:
     parser.add_argument(
         "--split", choices=("dev", "test"), help="par défaut : les deux"
     )
+    parser.add_argument(
+        "--answerer",
+        choices=("simple", "reliable", "reliable-fast"),
+        default="reliable",
+    )
+    parser.add_argument(
+        "--traps", action="store_true", help="questions sans réponse (eval/)"
+    )
     parser.add_argument("--retrieval-only", action="store_true")
-    parser.add_argument("--k", type=int, default=10)
+    parser.add_argument("--k", type=int, default=15)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--name", help="enregistre l'exécution dans results/<name>/")
     args = parser.parse_args()
 
-    questions = [q for q in load_questions() if args.split in (None, q["split"])][
-        : args.limit
-    ]
+    source = load_traps() if args.traps else load_questions()
+    questions = [q for q in source if args.split in (None, q["split"])][: args.limit]
     searcher = Searcher(args.variant)
-    metrics = {"retrieval": retrieval_metrics(searcher, questions, args.setting)}
+    metrics = {}
+    if not args.traps:
+        metrics["retrieval"] = retrieval_metrics(searcher, questions, args.setting)
+
+    def run(q: dict) -> dict:
+        if args.traps:
+            return run_trap(searcher, q, args.k, args.answerer)
+        return run_question(searcher, q, args.k, args.setting, args.answerer)
+
     rows = []
     if not args.retrieval_only:
         with ThreadPoolExecutor(args.workers) as pool:
-            for row in pool.map(
-                lambda q: run_question(searcher, q, args.k, args.setting), questions
-            ):
+            for row in pool.map(run, questions):
                 rows.append(row)
                 print(
                     len(rows),
@@ -145,10 +210,12 @@ def main() -> None:
                     row.get("error", ""),
                     flush=True,
                 )
-        metrics["answers"] = summarize(rows)
+        metrics["answers"] = summarize_traps(rows) if args.traps else summarize(rows)
 
     report = {
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "dataset": "unanswerable" if args.traps else "financebench",
+        "answerer": args.answerer,
         "variant": args.variant,
         "setting": args.setting,
         "split": args.split or "all",

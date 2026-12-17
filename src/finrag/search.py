@@ -53,7 +53,7 @@ class Searcher:
             except RuntimeError as exc:
                 # Le classement fusionné reste utilisable : mieux vaut répondre que planter.
                 self.rerank_failures[question] = str(exc)
-        return pages[:k]
+        return [{**p, "header": self.catalog[p["doc"]].header} for p in pages[:k]]
 
     def _fuse(self, question: str, plan: Plan, docs: set[str] | None) -> list[dict]:
         queries = list(dict.fromkeys([question, *plan.queries]))

@@ -3,7 +3,7 @@
 import hashlib
 import json
 
-from finrag.config import BENCH
+from finrag.config import BENCH, TRAPS
 
 
 def split_of(company: str) -> str:
@@ -34,3 +34,9 @@ def load_questions() -> list[dict]:
         }
         for r in rows
     ]
+
+
+def load_traps() -> list[dict]:
+    """Questions écrites pour ce projet, dont la réponse est absente des documents."""
+    with TRAPS.open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f]

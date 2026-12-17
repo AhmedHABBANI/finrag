@@ -63,7 +63,9 @@ def _check_complete(data: dict) -> None:
         raise IncompleteResponse(choice["finish_reason"])
 
 
-def chat(model: str, messages: list[dict], max_tokens: int = 8000) -> dict:
+def chat(
+    model: str, messages: list[dict], max_tokens: int = 8000, thinking: bool = True
+) -> dict:
     """Renvoie {content, finish_reason, usage, seconds}. Seules les réponses complètes sont gardées.
 
     `seconds` est la durée de l'appel d'origine, même quand la réponse vient du cache. Elle
@@ -75,6 +77,8 @@ def chat(model: str, messages: list[dict], max_tokens: int = 8000) -> dict:
         "temperature": 0,
         "max_tokens": max_tokens,
     }
+    if not thinking:
+        body["chat_template_kwargs"] = {"enable_thinking": False}
     digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
     cached = LLM_CACHE / f"{digest}.json"
     if cached.exists():

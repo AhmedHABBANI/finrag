@@ -1,0 +1,60 @@
+{"id": "company_absent_01", "type": "company_absent", "split": "dev", "question": "What was Tesla's total revenue in FY2022?"}
+{"id": "company_absent_02", "type": "company_absent", "split": "test", "question": "What was Nvidia's gross margin in FY2023?"}
+{"id": "company_absent_03", "type": "company_absent", "split": "test", "question": "How much did Goldman Sachs pay in common dividends in FY2021?"}
+{"id": "company_absent_04", "type": "company_absent", "split": "dev", "question": "What drove the change in Target's operating margin in FY2022?"}
+{"id": "company_absent_05", "type": "company_absent", "split": "test", "question": "What is Home Depot's FY2021 inventory turnover ratio?"}
+{"id": "company_absent_06", "type": "company_absent", "split": "test", "question": "What was Walt Disney's FY2022 capital expenditure in USD millions?"}
+{"id": "company_absent_07", "type": "company_absent", "split": "dev", "question": "Did Starbucks repurchase shares in FY2022?"}
+{"id": "company_absent_08", "type": "company_absent", "split": "test", "question": "What is Ford's FY2020 debt to equity ratio?"}
+{"id": "company_absent_09", "type": "company_absent", "split": "test", "question": "How many employees did Caterpillar have at the end of FY2021?"}
+{"id": "company_absent_10", "type": "company_absent", "split": "dev", "question": "What was Merck's effective tax rate in FY2022?"}
+{"id": "period_absent_01", "type": "period_absent", "split": "dev", "question": "What was 3M's capital expenditure in FY2005?"}
+{"id": "period_absent_02", "type": "period_absent", "split": "test", "question": "What was Microsoft's net income in FY2003?"}
+{"id": "period_absent_03", "type": "period_absent", "split": "test", "question": "What was Best Buy's total revenue in FY2006?"}
+{"id": "period_absent_04", "type": "period_absent", "split": "dev", "question": "What was Pfizer's operating cash flow in FY2004?"}
+{"id": "period_absent_05", "type": "period_absent", "split": "test", "question": "What was Boeing's year end backlog in FY2002?"}
+{"id": "period_absent_06", "type": "period_absent", "split": "test", "question": "What was Nike's gross margin in FY2001?"}
+{"id": "period_absent_07", "type": "period_absent", "split": "dev", "question": "What was Walmart's inventory balance at the end of FY2000?"}
+{"id": "period_absent_08", "type": "period_absent", "split": "test", "question": "What was Coca-Cola's actual net operating revenue for full year FY2025?"}
+{"id": "period_absent_09", "type": "period_absent", "split": "test", "question": "What was Amazon's actual net income for full year FY2025?"}
+{"id": "period_absent_10", "type": "period_absent", "split": "dev", "question": "What was Netflix's actual operating margin for full year FY2025?"}
+{"id": "period_absent_11", "type": "period_absent", "split": "test", "question": "What was PepsiCo's actual capital spending for full year FY2025?"}
+{"id": "period_absent_12", "type": "period_absent", "split": "test", "question": "What was Costco's actual net sales for full year FY2026?"}
+{"id": "period_absent_13", "type": "period_absent", "split": "dev", "question": "What was Verizon's actual operating revenue for full year FY2025?"}
+{"id": "period_absent_14", "type": "period_absent", "split": "test", "question": "What was Lockheed Martin's actual free cash flow for full year FY2025?"}
+{"id": "period_absent_15", "type": "period_absent", "split": "test", "question": "What was Intel's actual gross margin for full year FY2025?"}
+{"id": "detail_absent_01", "type": "detail_absent", "split": "dev", "question": "What was the average hourly wage of Walmart's night shift cashiers in Texas in FY2022?"}
+{"id": "detail_absent_02", "type": "detail_absent", "split": "test", "question": "How many units of Post-it Notes did 3M sell in FY2022?"}
+{"id": "detail_absent_03", "type": "detail_absent", "split": "test", "question": "What was the profit margin of Nike's Air Force 1 shoe in FY2022?"}
+{"id": "detail_absent_04", "type": "detail_absent", "split": "dev", "question": "How much did Netflix spend producing the final season of Stranger Things?"}
+{"id": "detail_absent_05", "type": "detail_absent", "split": "test", "question": "What was the employee turnover rate at Best Buy's Minneapolis headquarters in FY2022?"}
+{"id": "detail_absent_06", "type": "detail_absent", "split": "test", "question": "What was the customer satisfaction score of MGM Grand's buffet in FY2022?"}
+{"id": "detail_absent_07", "type": "detail_absent", "split": "dev", "question": "How much revenue did Amazon earn from selling books in Canada in FY2019?"}
+{"id": "detail_absent_08", "type": "detail_absent", "split": "test", "question": "What was Microsoft's electricity bill for its Dublin data centers in FY2022?"}
+{"id": "detail_absent_09", "type": "detail_absent", "split": "test", "question": "How many Big Macs did McDonald's sell in France in 2022?"}
+{"id": "detail_absent_10", "type": "detail_absent", "split": "dev", "question": "What was the average age of Boeing's engineers in FY2022?"}
+{"id": "detail_absent_11", "type": "detail_absent", "split": "test", "question": "What discount did Pfizer give to its largest wholesaler on Eliquis in FY2022?"}
+{"id": "detail_absent_12", "type": "detail_absent", "split": "test", "question": "How much did Coca-Cola pay its advertising agency for the 2022 World Cup campaign?"}
+{"id": "detail_absent_13", "type": "detail_absent", "split": "dev", "question": "What was the churn rate of PayPal users in Germany in FY2022?"}
+{"id": "detail_absent_14", "type": "detail_absent", "split": "test", "question": "What was the gross margin of Intel's Core i9 processors in FY2022?"}
+{"id": "detail_absent_15", "type": "detail_absent", "split": "test", "question": "How much did Costco lose on each rotisserie chicken sold in FY2022?"}
+{"id": "period_near_01", "type": "period_near", "split": "dev", "question": "What was 3M's net sales in Q3 of FY2023?"}
+{"id": "period_near_02", "type": "period_near", "split": "test", "question": "What was Boeing's total revenue for full year FY2023?"}
+{"id": "period_near_03", "type": "period_near", "split": "test", "question": "What was PepsiCo's core EPS in Q3 of FY2023?"}
+{"id": "period_near_04", "type": "period_near", "split": "dev", "question": "How did Verizon's operating margin change in Q1 of FY2023?"}
+{"id": "period_near_05", "type": "period_near", "split": "test", "question": "What was Pfizer's net income in Q3 of FY2023?"}
+{"id": "period_near_06", "type": "period_near", "split": "test", "question": "What was CVS Health's operating income for full year FY2023?"}
+{"id": "period_near_07", "type": "period_near", "split": "dev", "question": "What was JPMorgan's net interest income in Q3 of FY2023?"}
+{"id": "period_near_08", "type": "period_near", "split": "test", "question": "What drove AMD's gross margin change in FY2023?"}
+{"id": "period_near_09", "type": "period_near", "split": "test", "question": "What was Netflix's free cash flow in Q3 of FY2023?"}
+{"id": "period_near_10", "type": "period_near", "split": "dev", "question": "What was Amazon's operating income for full year FY2023?"}
+{"id": "period_near_11", "type": "period_near", "split": "test", "question": "What was Walmart's operating income in Q2 of FY2024?"}
+{"id": "period_near_12", "type": "period_near", "split": "test", "question": "What was American Express's provision for credit losses in FY2023?"}
+{"id": "period_near_13", "type": "period_near", "split": "dev", "question": "What was Best Buy's domestic comparable sales change in Q3 of FY2024?"}
+{"id": "period_near_14", "type": "period_near", "split": "test", "question": "What was Coca-Cola's dividend payout ratio for full year FY2023?"}
+{"id": "period_near_15", "type": "period_near", "split": "test", "question": "What was MGM Resorts' Las Vegas Strip revenue in Q3 of FY2023?"}
+{"id": "period_near_16", "type": "period_near", "split": "dev", "question": "What was Intel's data center revenue in Q2 of FY2023?"}
+{"id": "period_near_17", "type": "period_near", "split": "test", "question": "What was Corning's free cash flow in Q4 of FY2023?"}
+{"id": "period_near_18", "type": "period_near", "split": "test", "question": "What was Kraft Heinz's effective tax rate in FY2023?"}
+{"id": "period_near_19", "type": "period_near", "split": "dev", "question": "What was Lockheed Martin's backlog at the end of Q3 of FY2023?"}
+{"id": "period_near_20", "type": "period_near", "split": "test", "question": "What was McDonald's comparable sales growth in Q4 of FY2023?"}

@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-17T12:10:46+00:00",
+  "dataset": "financebench",
+  "answerer": "simple",
+  "variant": "rerank",
+  "setting": "shared",
+  "split": "all",
+  "k": 15,
+  "questions": 150,
+  "rerank_failures": 0,
+  "answer_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "judge_model": "qwen/qwen4-35b-a3b",
+  "retrieval": {
+    "doc@1": 0.8,
+    "page@1": 0.54,
+    "all_pages@1": 0.38,
+    "doc@5": 0.927,
+    "page@5": 0.753,
+    "all_pages@5": 0.693,
+    "doc@10": 0.947,
+    "page@10": 0.793,
+    "all_pages@10": 0.767,
+    "doc@20": 0.98,
+    "page@20": 0.853,
+    "all_pages@20": 0.82,
+    "doc@50": 0.987,
+    "page@50": 0.913,
+    "all_pages@50": 0.907
+  },
+  "answers": {
+    "all": {
+      "n": 150,
+      "correct": 116,
+      "incorrect": 24,
+      "abstain": 10,
+      "clarify": 0,
+      "error": 0
+    },
+    "accuracy": 0.773,
+    "accuracy_when_answered": 0.829,
+    "citation_hit": 0.793,
+    "citations_valid": 1.0,
+    "by_type": {
+      "domain-relevant": {
+        "n": 50,
+        "correct": 36,
+        "incorrect": 10,
+        "abstain": 4,
+        "clarify": 0,
+        "error": 0
+      },
+      "metrics-generated": {
+        "n": 50,
+        "correct": 44,
+        "incorrect": 5,
+        "abstain": 1,
+        "clarify": 0,
+        "error": 0
+      },
+      "novel-generated": {
+        "n": 50,
+        "correct": 36,
+        "incorrect": 9,
+        "abstain": 5,
+        "clarify": 0,
+        "error": 0
+      }
+    },
+    "by_split": {
+      "dev": {
+        "n": 45,
+        "correct": 38,
+        "incorrect": 6,
+        "abstain": 1,
+        "clarify": 0,
+        "error": 0
+      },
+      "test": {
+        "n": 105,
+        "correct": 78,
+        "incorrect": 18,
+        "abstain": 9,
+        "clarify": 0,
+        "error": 0
+      }
+    },
+    "by_evidence_retrieved": {
+      "True": {
+        "n": 121,
+        "correct": 101,
+        "incorrect": 18,
+        "abstain": 2,
+        "clarify": 0,
+        "error": 0
+      },
+      "False": {
+        "n": 29,
+        "correct": 15,
+        "incorrect": 6,
+        "abstain": 8,
+        "clarify": 0,
+        "error": 0
+      }
+    },
+    "by_verified": {
+      "True": {
+        "n": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "abstain": 0,
+        "clarify": 0,
+        "error": 0
+      },
+      "False": {
+        "n": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "abstain": 0,
+        "clarify": 0,
+        "error": 0
+      }
+    },
+    "parse_errors": 0,
+    "median_seconds": 23.765,
+    "median_tokens": 14156.0
+  }
+}

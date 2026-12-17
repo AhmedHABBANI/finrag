@@ -1,7 +1,7 @@
 import pytest
 
 from finrag.catalog import parse, prefix_of
-from finrag.plan import Plan, named_companies, parse_plan
+from finrag.plan import Plan, latest_year, match_company, named_companies, parse_plan
 
 COMPANIES = {
     "MCDONALDS": "McDonalds",
@@ -60,3 +60,33 @@ def test_named_companies_ignores_case_and_punctuation():
         "Coca-Cola",
     ]
     assert named_companies("Was a blockade reported?", names) == []
+
+
+@pytest.mark.parametrize(
+    ("question", "year"),
+    [
+        ("FY2017 - FY2019 3 year average", 2019),
+        ("as of the FY22 for AMD", 2022),
+        ("As of Q2'2023, is it", 2023),
+        ("as of FY2023Q1", 2023),
+        ("assets of 120225 in total", None),
+        ("Is it growing?", None),
+    ],
+)
+def test_latest_year(question, year):
+    assert latest_year(question) == year
+
+
+def test_short_company_names():
+    names = [
+        "MGM Resorts",
+        "American Express",
+        "American Water Works",
+        "Lockheed Martin",
+    ]
+    assert named_companies("EBITDAR for MGM during FY2022", names) == ["MGM Resorts"]
+    assert match_company("Lockheed", names) == ["Lockheed Martin"]
+    assert match_company("American", names) == []
+    assert match_company("JPM", ["JPMorgan", "3M"]) == ["JPMorgan"]
+    assert match_company("Tesla", names) == []
+    assert match_company(None, names) == []

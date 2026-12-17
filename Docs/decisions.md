@@ -57,5 +57,25 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Mauvaise période ou mauvais rapport** : « this 10K report » sans année, acquisitions de Pfizer.
 - **Référence discutable** : scission d'Upjohn, terminée en 2020 selon le rapport. Non modifiée.
 
+## 2026-12-17 — Réponse contrôlée et vitesse (étape 3)
+- **Choix** : le modèle relève les chiffres et écrit les formules, le code calcule (`calc.py`), contrôle la présence de chaque chiffre sur sa page (`numbers.py`) et demande une seule correction en cas de défaut (`reliable.py`).
+- **Pourquoi** : la traçabilité. Sur dev, l'exactitude est équivalente à la réponse simple (37 contre 38 sur 45).
+- **Résultat sur 150 questions, à recherche identique** : 119 justes et 21 fausses avec contrôle, 116 et 24 sans. Écart non concluant. L'objectif de réduire nettement les erreurs n'est pas atteint.
+- **Par rapport à l'étape 2** (122 justes, 23 fausses) : 3 réponses justes de moins, dont 2 questions sans nom d'entreprise où l'assistant demande maintenant une précision.
+- **Limite du contrôle** : les 21 réponses fausses le passent toutes. Les chiffres existent, mais la définition, la période ou l'interprétation diffère de la référence.
+- **Questions pièges** : 60 sur 60 refusées, avec ou sans contrôle. Elles ne départagent donc pas les deux versions. Leur caractère sans réponse est établi par le catalogue pour les entreprises et les périodes, et par jugement pour les 15 détails non publiés.
+- **Correction issue du groupe test** : « JPM » n'était pas reconnu comme JPMorgan. Une question test en bénéficie (118 avant, 119 après).
+
+### Vitesse
+- **Cause** : la réflexion écrite par les modèles avant leur réponse. L'analyse de la question produisait environ 2 300 tokens pour 70 utiles.
+- **Analyse et reclassement sans réflexion** : recherche en 2,6 s, contre une trentaine de secondes. Année et entreprise sont lues par du code, la consigne de reclassement est placée après les pages, et 15 pages sont transmises au lieu de 10. Page de preuve dans les 10 premières : 80,0 %, contre 88,0 % à l'étape 2.
+- **Rédaction** : 55 s avec réflexion, 8 s sans (médiane sur 8 questions, un utilisateur). Sans réflexion : 111 justes et 31 fausses. Le mode approfondi reste donc le mode par défaut ; le mode rapide est une option.
+- **Reproduire l'étape 2** : ses résultats utilisaient la réflexion pour l'analyse et le reclassement. Il faut repartir du commit `d6595ee`.
+
+## 2026-12-17 — Ni base vectorielle, ni framework
+- **Choix** : vecteurs dans un fichier `numpy` (53 901 × 1 024, 221 Mo), recherche exacte par produit scalaire, appels HTTP directs.
+- **Pourquoi** : une recherche exacte prend environ 9 ms. Une base vectorielle n'accélérerait rien de perceptible et ajouterait un service. Sans framework, chaque étape reste visible et mesurable.
+- **À revoir si** : millions de pages, ajouts en continu, plusieurs serveurs ou droits d'accès par client. Candidats : PostgreSQL + pgvector, ou Qdrant.
+
 ## Ouvert
 - Technologie de l'interface, hébergement de la démo, langue du README, échéance.

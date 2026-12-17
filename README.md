@@ -6,16 +6,27 @@ Assistant de questions-réponses sur rapports financiers. Il cite ses sources (d
 
 Évaluation sur les 150 questions ouvertes de [FinanceBench](https://github.com/patronus-ai/financebench), avec 366 rapports (53 901 pages).
 
-| Système | Recherche | Justes | Fausses | Abstentions |
+| Système | Justes | Fausses | Abstentions | Précisions demandées |
 |---|---|---|---|---|
-| **finrag, chaîne complète** | tout le corpus | **122 (81,3 %)** | 23 | 5 |
-| GPT-4 Turbo, FinanceBench 2023 | tout le corpus | 29 (19,3 %) | 20 | 101 |
-| **finrag, chaîne complète** | bon rapport fourni | **125 (83,3 %)** | 19 | 6 |
-| GPT-4 Turbo, FinanceBench 2023 | bon rapport fourni | 75 (50,0 %) | 17 | 58 |
+| **finrag, mode approfondi** (version actuelle) | **119 (79,3 %)** | 21 | 7 | 3 |
+| finrag, mode rapide | 111 (74,0 %) | 31 | 5 | 3 |
+| GPT-4 Turbo, FinanceBench 2023 | 29 (19,3 %) | 20 | 101 | – |
 
-### Apport de chaque composant
+Toutes ces lignes cherchent dans l'ensemble du corpus, sans connaître le bon rapport.
 
-Recherche dans tout le corpus, même modèle de réponse (Nemotron 3 Ultra).
+**Questions sans réponse** : 60 questions écrites pour ce projet ([eval/unanswerable.jsonl](eval/unanswerable.jsonl)) portent sur une entreprise, une période ou un détail absent des documents. Les 60 sont refusées. Une version sans contrôles les refuse aussi : ce résultat tient surtout au modèle et à la consigne d'abstention.
+
+**Temps de réponse**, un utilisateur seul, médiane sur 8 questions : 58 s en mode approfondi, environ 11 s en mode rapide.
+
+### Ce que fait la version actuelle
+
+- Le modèle relève les chiffres et écrit la formule ; **le code fait le calcul**.
+- Chaque chiffre relevé est **recherché sur la page citée**. S'il n'y est pas, le modèle doit corriger ou s'abstenir.
+- Sans nom d'entreprise, l'assistant demande laquelle au lieu de deviner.
+
+### Apport de chaque composant de recherche
+
+Mesuré à l'étape 2, avec une réponse en un seul appel, sans calcul par code ni contrôle.
 
 | Variante | Bonne page dans les 10 premières | Justes (150) | Justes hors réglage (105) |
 |---|---|---|---|
@@ -24,17 +35,19 @@ Recherche dans tout le corpus, même modèle de réponse (Nemotron 3 Ultra).
 | + recherche par le sens | 85,3 % | 119 (79,3 %) | 83 (79,0 %) |
 | + reclassement par un modèle | 88,0 % | 122 (81,3 %) | 84 (80,0 %) |
 
+La version actuelle utilise la dernière ligne, avec une analyse de la question et un reclassement accélérés (2,6 s au total) : la bonne page est alors dans les 10 premières pour 80,0 % des questions, et le modèle reçoit 15 pages au lieu de 10.
+
 L'écart entre les deux dernières lignes est trop faible pour être concluant. Les réglages ont été faits sur 45 questions, réparties par entreprise.
 
 ### Limites
 
-- Quand le système répond, il se trompe encore dans 16 % des cas. Réduire ce taux est l'objectif de la prochaine étape.
+- Quand le système répond, il se trompe dans 15 % des cas. Les contrôles n'ont pas nettement réduit ce taux (21 réponses fausses, contre 24 sans eux à recherche identique).
+- Un chiffre vérifié est un chiffre présent sur la page citée. Cela ne garantit ni le bon poste comptable, ni la bonne définition du ratio.
 - L'écart avec 2023 vient aussi de modèles plus récents, pas seulement de la recherche.
-- Une réponse prend de l'ordre d'une minute avec l'API gratuite.
 
 Nos réponses sont notées par un modèle (Qwen4 35B), en accord avec les notes humaines dans 97,3 % des cas sur un échantillon de 150. Les lignes GPT-4 Turbo viennent des notes humaines publiées par FinanceBench.
 
-**État :** recherche terminée. Prochaine étape : fiabilité des réponses (calculs par code, citations vérifiées, abstention), puis interface web.
+**État :** recherche et réponse contrôlée terminées. Prochaine étape : interface web.
 
 ## Utilisation
 
@@ -47,7 +60,8 @@ uv sync
 uv run python -m finrag.extract      # texte des PDF
 uv run python -m finrag.retrieval    # index BM25
 uv run python -m finrag.embed        # vecteurs de sens (environ 30 min)
-uv run python -m finrag.evaluate --variant rerank --name mon-essai
+uv run python -m finrag.evaluate --name mon-essai
+uv run python -m finrag.evaluate --traps --name mes-pieges
 bash checks/check.sh                 # lint et tests
 ```
 

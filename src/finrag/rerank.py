@@ -7,11 +7,12 @@ from finrag.config import RERANK_MODEL
 from finrag.llm import chat, parse_json
 
 MAX_CHARS = 3500
-SYSTEM = """You select pages of company filings that contain the data needed to answer a question.
+SYSTEM = "You rank pages of company filings. You never answer the question itself."
+# Placée après les pages : sans raisonnement, le modèle oublie une consigne trop éloignée.
+TASK = """Task: list the ids of the pages that contain the data needed to answer the question below.
 Prefer primary financial statements of the right company and period over summaries or mentions.
 If several pages are needed (for example income statement and balance sheet), include each one.
-Do not answer the question. Reply with one JSON object and nothing else:
-{"ids": [page ids, most useful first, at most 10]}"""
+Do not answer the question. Reply only with {"ids": [page ids, most useful first, at most 10]}"""
 
 
 def parse_ids(content: str, count: int) -> list[int]:
@@ -28,9 +29,12 @@ def rerank(question: str, pages: list[dict], headers: dict[str, str]) -> list[di
     )
     messages = [
         {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": f"{listing}\n\nQuestion: {question}"},
+        {"role": "user", "content": f"{listing}\n\n{TASK}\nQuestion: {question}"},
     ]
-    chosen = parse_ids(chat(RERANK_MODEL, messages)["content"], len(pages))
+    chosen = parse_ids(
+        chat(RERANK_MODEL, messages, max_tokens=300, thinking=False)["content"],
+        len(pages),
+    )
     return [pages[i - 1] for i in chosen] + [
         p for i, p in enumerate(pages, 1) if i not in chosen
     ]
