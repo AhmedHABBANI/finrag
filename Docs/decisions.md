@@ -77,5 +77,15 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Pourquoi** : une recherche exacte prend environ 9 ms. Une base vectorielle n'accélérerait rien de perceptible et ajouterait un service. Sans framework, chaque étape reste visible et mesurable.
 - **À revoir si** : millions de pages, ajouts en continu, plusieurs serveurs ou droits d'accès par client. Candidats : PostgreSQL + pgvector, ou Qdrant.
 
+## 2026-12-19 — Interface web (étape 4)
+- **Choix** : Next.js 16 (App Router, TypeScript, CSS simple) pour le site, FastAPI pour l'API, dans le même dépôt (`web/` et `src/finrag/api.py`). Maquette validée : tout en anglais, noir, blanc et `#751200`, mode approfondi par défaut.
+- **Suivi en direct** : `POST /api/ask` renvoie un flux d'événements (`plan`, `pages`, `result` ou `error`). Les pages trouvées s'affichent après quelques secondes, avant la réponse.
+- **Surlignage** : pdf.js affiche la page et donne la position de chaque texte. Le site y cherche les chiffres relevés par le modèle, dans leurs écritures possibles (`4,835`, `4835`, `(1,577)`).
+- **Appels directs** : le site appelle l'API sur le port 8000, avec CORS limité à `localhost:3000` (variable `FINRAG_WEB_ORIGIN`). Pas de proxy Next, qui pourrait retenir le flux.
+- **PDF** : servis par l'API, seulement pour les noms du catalogue, jamais à partir d'un chemin fourni.
+- **Résultats** : la page d'évaluation lit `results/` et les notes humaines de FinanceBench. Aucun chiffre n'est écrit en dur.
+- **Pannes** : le 19 décembre, NVIDIA a renvoyé « DEGRADED function cannot be invoked » pour le modèle de sens puis pour celui de réponse. Le site passe alors aux mots-clés seuls et l'affiche ; l'évaluation, elle, s'arrête (`Searcher(fallback=False)`). Une panne du modèle de réponse affiche un message clair.
+- **Cache** : une réponse déjà calculée s'affiche en moins d'une seconde. Le site donne aussi la durée d'origine, pour ne pas suggérer une vitesse fausse.
+
 ## Ouvert
-- Technologie de l'interface, hébergement de la démo, langue du README, échéance.
+- Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), langue du README, échéance.

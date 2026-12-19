@@ -62,8 +62,25 @@ uv run python -m finrag.retrieval    # index BM25
 uv run python -m finrag.embed        # vecteurs de sens (environ 30 min)
 uv run python -m finrag.evaluate --name mon-essai
 uv run python -m finrag.evaluate --traps --name mes-pieges
-bash checks/check.sh                 # lint et tests
+bash checks/check.sh                 # lint, tests et types du site
 ```
+
+### Interface web
+
+Prérequis supplémentaire : [Node.js](https://nodejs.org) 20 ou plus. Deux terminaux :
+
+```bash
+uv run uvicorn finrag.api:app --port 8000     # API : recherche, réponse, PDF, résultats
+cd web && npm install && npm run dev          # site : http://localhost:3000
+```
+
+- **Accueil** : la question et le mode, approfondi (par défaut, environ 1 min) ou rapide (environ 11 s).
+- **Réponse** : le résultat, le calcul ligne par ligne et la page du rapport, où chaque chiffre utilisé est surligné. Cliquer sur un chiffre ouvre sa page.
+- **Attente** : les étapes et les pages trouvées s'affichent pendant la rédaction.
+- **Sans réponse** : ce qui manque et les derniers rapports disponibles. Sans entreprise nommée, le site demande laquelle.
+- **Évaluation** (`/results`) : les scores et les 21 erreurs, lus dans `results/`.
+
+Une question déjà posée revient du cache en moins d'une seconde ; le site l'indique avec la durée d'origine. Si la recherche par le sens de NVIDIA est indisponible, le site continue avec les mots-clés et l'affiche ; l'évaluation, elle, s'arrête plutôt que de mélanger les deux modes.
 
 ## Documentation
 

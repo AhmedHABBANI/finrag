@@ -21,6 +21,7 @@ step() {
 step "Lint" uv run ruff check .
 step "Format" uv run ruff format --check .
 step "Tests" uv run pytest -q
+step "Types du site" npm --prefix web run -s typecheck
 
 echo
 if [ "$FAIL" -eq 0 ]; then

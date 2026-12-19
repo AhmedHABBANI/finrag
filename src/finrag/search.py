@@ -24,14 +24,20 @@ RERANK_POOL = 40
 
 
 class Searcher:
-    def __init__(self, variant: str):
+    def __init__(self, variant: str, fallback: bool = False):
+        """`fallback` : si la recherche par le sens échoue, continuer avec les mots-clés.
+
+        L'évaluation la laisse désactivée, pour ne jamais mesurer un mélange des deux modes.
+        """
         if variant not in VARIANTS:
             raise ValueError(variant)
         self.level = VARIANTS.index(variant)
         self.index = BM25Index.load()
         self.catalog = build_catalog(sorted(set(self.index.docs)))
         self.companies = sorted({r.company for r in self.catalog.values()})
+        self.fallback = fallback
         self.rerank_failures: dict[str, str] = {}
+        self.semantic_failures: dict[str, str] = {}
         self.vectors = np.load(VECTORS) if self.level >= 2 else None
 
     def search(self, question: str, k: int, docs: set[str] | None = None) -> list[dict]:
@@ -62,7 +68,12 @@ class Searcher:
             mask = np.isin(self.index.docs, list(docs))
         score_lists = [self.index.scores(q) for q in queries]
         if self.vectors is not None:
-            score_lists += list(embed_queries(queries) @ self.vectors.T)
+            try:
+                score_lists += list(embed_queries(queries) @ self.vectors.T)
+            except RuntimeError as exc:
+                if not self.fallback:
+                    raise
+                self.semantic_failures[question] = str(exc)
 
         weights = {d: plan.weight(r) for d, r in self.catalog.items()}
         fused: dict[int, float] = {}
