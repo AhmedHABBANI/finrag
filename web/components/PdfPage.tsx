@@ -69,9 +69,11 @@ export default function PdfPage({
   useEffect(() => {
     const element = wrap.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) =>
-      setWidth(Math.floor(entry.contentRect.width)),
-    );
+    // Changes of a few pixels are ignored, so that no scrollbar can start a resize loop.
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.floor(entry.contentRect.width);
+      setWidth((w) => (Math.abs(next - w) < 24 ? w : next));
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);

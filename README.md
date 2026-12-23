@@ -74,11 +74,14 @@ uv run uvicorn finrag.api:app --port 8000     # API : recherche, réponse, PDF, 
 cd web && npm install && npm run dev          # site : http://localhost:3000
 ```
 
-- **Accueil** : la question et le mode, approfondi (par défaut, environ 1 min) ou rapide (environ 11 s).
-- **Réponse** : le résultat, le calcul ligne par ligne et la page du rapport, où chaque chiffre utilisé est surligné. Cliquer sur un chiffre ouvre sa page.
-- **Attente** : les étapes et les pages trouvées s'affichent pendant la rédaction.
-- **Sans réponse** : ce qui manque et les derniers rapports disponibles. Sans entreprise nommée, le site demande laquelle.
+Le site se présente comme une conversation :
+- **Accueil** : la zone de question, le mode (approfondi par défaut, environ 1 min, ou rapide, environ 11 s) et quatre exemples, dont une question piège.
+- **Fil de conversation** : chaque réponse montre ses étapes (en direct pendant l'attente, puis repliées), le résultat, le calcul ligne par ligne et le contrôle des chiffres. Sans entreprise nommée, l'assistant demande laquelle ; si les rapports ne répondent pas, il le dit et liste les derniers rapports disponibles.
+- **Panneau Sources** à droite : la page du rapport, chaque chiffre utilisé surligné. Cliquer sur un chiffre ou sur une page lue l'ouvre. Sur téléphone, le panneau s'ouvre par-dessus le fil.
+- **Historique** à gauche : les conversations, groupées par jour et gardées dans le navigateur (aucun compte).
 - **Évaluation** (`/results`) : les scores et les 21 erreurs, lus dans `results/`.
+
+Chaque question est traitée seule : « Et en 2021 ? » n'est pas encore compris comme une suite.
 
 Une question déjà posée revient du cache en moins d'une seconde ; le site l'indique avec la durée d'origine. Si la recherche par le sens de NVIDIA est indisponible, le site continue avec les mots-clés et l'affiche ; l'évaluation, elle, s'arrête plutôt que de mélanger les deux modes.
 

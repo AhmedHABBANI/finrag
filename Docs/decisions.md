@@ -87,5 +87,11 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Pannes** : le 19 décembre, NVIDIA a renvoyé « DEGRADED function cannot be invoked » pour le modèle de sens puis pour celui de réponse. Le site passe alors aux mots-clés seuls et l'affiche ; l'évaluation, elle, s'arrête (`Searcher(fallback=False)`). Une panne du modèle de réponse affiche un message clair.
 - **Cache** : une réponse déjà calculée s'affiche en moins d'une seconde. Le site donne aussi la durée d'origine, pour ne pas suggérer une vitesse fausse.
 
+## 2026-12-20 — Interface en conversation
+- **Choix** : le site devient une conversation (historique à gauche, fil au centre, panneau Sources à droite), sur le modèle des assistants de chat, à la demande d'Ahmed. Thème clair, même palette. L'ancienne adresse `/ask?q=` redirige vers `/?q=`, qui ouvre une conversation avec cette question.
+- **Historique dans le navigateur** (`localStorage`, 50 conversations) : pas de compte ni de base de données pour une démo. Les questions tournent hors des composants, donc une réponse continue si l'on passe sur la page d'évaluation ; une question interrompue par un rechargement est marquée comme telle.
+- **Questions indépendantes** : chaque question d'une conversation est traitée seule, comme dans l'évaluation. Les questions de suivi (« Et en 2021 ? ») viendront ensuite, avec une réécriture de la question et des questions de test écrites pour le projet, car FinanceBench ne couvre pas ce cas.
+- **Mode retenu** : le dernier mode choisi est gardé dans le navigateur ; approfondi par défaut.
+
 ## Ouvert
 - Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), langue du README, échéance.

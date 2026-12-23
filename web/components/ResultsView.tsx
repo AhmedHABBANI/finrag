@@ -55,11 +55,10 @@ export default function ResultsView() {
 
   if (error)
     return (
-      <main className="notice-page">
+      <main className="res-top" id="main">
         <div className="wrap">
-          <div className="notice">
-            <p className="notice__kicker">Something went wrong</p>
-            <h1 className="display">The results could not be loaded.</h1>
+          <div className="callout">
+            <p className="callout__title">The results could not be loaded</p>
             <p>{error}</p>
           </div>
         </div>
@@ -67,8 +66,8 @@ export default function ResultsView() {
     );
   if (!data)
     return (
-      <main className="notice-page" aria-busy="true">
-        <p className="muted">Loading the recorded results…</p>
+      <main className="res-top" id="main" aria-busy="true">
+        <p className="muted wrap">Loading the recorded results…</p>
       </main>
     );
 
@@ -77,7 +76,7 @@ export default function ResultsView() {
   const date = new Date(data.date).toLocaleDateString("en-US", { dateStyle: "long" });
 
   return (
-    <main>
+    <main id="main">
       <section className="res-top">
         <div className="wrap">
           <div className="score">
