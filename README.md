@@ -1,95 +1,172 @@
 # finrag
 
-Assistant de questions-réponses sur rapports financiers. Il cite ses sources (document et page), calcule les ratios et variations, et s'abstient quand l'information est absente des documents.
+**Ask questions about company filings and get answers you can check.** finrag searches 366 SEC filings
+(10-K, 10-Q, 8-K, earnings releases) from 41 US companies, computes ratios in code rather than in the
+model, marks every figure it uses on the filing page it comes from, and says so when the filings don't
+hold the answer.
 
-## Résultats
+![finrag answering a liquidity question: the quick ratio is computed line by line, and each figure is marked on AMD's balance sheet](Docs/images/answer.png)
 
-Évaluation sur les 150 questions ouvertes de [FinanceBench](https://github.com/patronus-ai/financebench), avec 366 rapports (53 901 pages).
+## Results
 
-| Système | Justes | Fausses | Abstentions | Précisions demandées |
+Evaluated on the 150 public questions of [FinanceBench](https://github.com/patronus-ai/financebench), searching
+all 366 filings (53,901 pages) without being told which one holds the answer.
+
+| System | Correct | Wrong | Declined | Asked which company |
 |---|---|---|---|---|
-| **finrag, mode approfondi** (version actuelle) | **119 (79,3 %)** | 21 | 7 | 3 |
-| finrag, mode rapide | 111 (74,0 %) | 31 | 5 | 3 |
-| GPT-4 Turbo, FinanceBench 2023 | 29 (19,3 %) | 20 | 101 | – |
+| **finrag, thorough mode** (default) | **119 (79.3%)** | 21 | 7 | 3 |
+| finrag, fast mode | 111 (74.0%) | 31 | 5 | 3 |
+| GPT-4 Turbo with retrieval, published by FinanceBench (2023) | 29 (19.3%) | 20 | 101 | – |
 
-Toutes ces lignes cherchent dans l'ensemble du corpus, sans connaître le bon rapport.
+- **Not tuned on the test set.** Settings were chosen on 45 questions (split by company). On the other 105:
+  82 correct (78.1%).
+- **It declines when it should.** On 60 questions written for this project whose answer is not in the
+  filings (company not covered, period not published, detail never disclosed), finrag declined all 60. A
+  version without finrag's checks also declines all 60: this comes mostly from the model and the instructions.
+- **Speed**, one user, median of 8 questions: 58 s in thorough mode, about 11 s in fast mode.
+- **Grading.** finrag's answers are graded by a model (Qwen4 35B), which agreed with FinanceBench's human
+  graders on 97.3% of 150 checked cases. The GPT-4 Turbo row uses the human grades published with FinanceBench.
+  Newer models explain part of the gap with 2023, not only the retrieval.
 
-**Questions sans réponse** : 60 questions écrites pour ce projet ([eval/unanswerable.jsonl](eval/unanswerable.jsonl)) portent sur une entreprise, une période ou un détail absent des documents. Les 60 sont refusées. Une version sans contrôles les refuse aussi : ce résultat tient surtout au modèle et à la consigne d'abstention.
+Every number in this README comes from a recorded run in [`results/`](results/).
 
-**Temps de réponse**, un utilisateur seul, médiane sur 8 questions : 58 s en mode approfondi, environ 11 s en mode rapide.
+## How it works
 
-### Ce que fait la version actuelle
+```mermaid
+flowchart LR
+    Q[Question] --> P[Plan<br/>company, period,<br/>filing type, queries]
+    P -->|no company named| C[Ask which company]
+    P --> S[Hybrid search<br/>BM25 + embeddings,<br/>fused by rank]
+    S --> F[Filter and weight<br/>by company and period]
+    F --> R[LLM reranking<br/>top 40 to top 15]
+    R --> A[Answer<br/>figures copied with their page]
+    A --> K[Arithmetic in code,<br/>each figure looked up<br/>on its page]
+    K --> O[Answer, calculation<br/>and sources]
+    K -->|evidence missing| D[Decline, list the<br/>latest filings]
+```
 
-- Le modèle relève les chiffres et écrit la formule ; **le code fait le calcul**.
-- Chaque chiffre relevé est **recherché sur la page citée**. S'il n'y est pas, le modèle doit corriger ou s'abstenir.
-- Sans nom d'entreprise, l'assistant demande laquelle au lieu de deviner.
+1. **Understand the question.** A fast model, helped by rules in code, extracts the company, fiscal year,
+   quarter and filing type, and writes short search queries.
+2. **Find the pages.** Each page of each filing is one chunk. Pages are ranked by keywords (BM25) and by
+   meaning (1,024-dimension embeddings), the rankings are fused (reciprocal rank fusion), pages from other
+   companies are dropped and matching periods are weighted up. A model then reorders the top 40.
+3. **Answer with figures, not prose.** The model copies each figure it uses with its page and writes the
+   formula; **Python does the arithmetic**. Each figure must be found on the page it cites, otherwise the
+   model gets one chance to fix it or must decline.
+4. **Show the evidence.** The web app marks every figure on the PDF page, so a reader can check it in one click.
 
-### Apport de chaque composant de recherche
+### What each search component adds
 
-Mesuré à l'étape 2, avec une réponse en un seul appel, sans calcul par code ni contrôle.
+Measured with a single-call answer, before the calculation and checks were added.
 
-| Variante | Bonne page dans les 10 premières | Justes (150) | Justes hors réglage (105) |
+| Variant | Right page in top 10 | Correct (150) | Correct, untuned 105 |
 |---|---|---|---|
-| BM25 sur la question brute | 12,7 % | 27 (18,0 %) | 14 (13,3 %) |
-| + entreprise, période et requêtes ciblées | 62,0 % | 99 (66,0 %) | 69 (65,7 %) |
-| + recherche par le sens | 85,3 % | 119 (79,3 %) | 83 (79,0 %) |
-| + reclassement par un modèle | 88,0 % | 122 (81,3 %) | 84 (80,0 %) |
+| BM25 on the raw question | 12.7% | 27 (18.0%) | 14 (13.3%) |
+| + company, period and targeted queries | 62.0% | 99 (66.0%) | 69 (65.7%) |
+| + semantic search | 85.3% | 119 (79.3%) | 83 (79.0%) |
+| + LLM reranking | 88.0% | 122 (81.3%) | 84 (80.0%) |
 
-La version actuelle utilise la dernière ligne, avec une analyse de la question et un reclassement accélérés (2,6 s au total) : la bonne page est alors dans les 10 premières pour 80,0 % des questions, et le modèle reçoit 15 pages au lieu de 10.
+Understanding the question before searching did most of the work. With the right filing handed over, the
+same answerer gets 125: retrieval is no longer the main limit. The last step's gain (3 questions) is too small
+to be conclusive.
 
-L'écart entre les deux dernières lignes est trop faible pour être concluant. Les réglages ont été faits sur 45 questions, réparties par entreprise.
+## Where it fails
 
-### Limites
+When finrag answers, it is wrong 15% of the time. I read all 21 wrong answers
+([full analysis](Docs/error-analysis.md)):
 
-- Quand le système répond, il se trompe dans 15 % des cas. Les contrôles n'ont pas nettement réduit ce taux (21 réponses fausses, contre 24 sans eux à recherche identique).
-- Un chiffre vérifié est un chiffre présent sur la page citée. Cela ne garantit ni le bon poste comptable, ni la bonne définition du ratio.
-- L'écart avec 2023 vient aussi de modèles plus récents, pas seulement de la recherche.
+| Cause | Answers |
+|---|---|
+| A different formula or line item than the reference (average vs year-end inventory, book vs tangible book value…) | 9 |
+| The wrong filing, or the right page never found (two questions name no period) | 5 |
+| Right figures, wrong reasoning (a tax benefit's sign lost, opposite conclusions from the same ratio) | 3 |
+| Reference or question open to debate | 4 |
 
-Nos réponses sont notées par un modèle (Qwen4 35B), en accord avec les notes humaines dans 97,3 % des cas sur un échantillon de 150. Les lignes GPT-4 Turbo viennent des notes humaines publiées par FinanceBench.
+Every figure in those 21 answers is printed on the cited page. Checking that a number is on its page proves it
+was read, not that it was the right number for the question. The checks did not clearly reduce mistakes either
+(21 wrong answers vs 24 without them, same retrieval): their value today is traceability.
 
-**État :** recherche et réponse contrôlée terminées. Prochaine étape : interface web.
+## Design choices
 
-## Utilisation
+- **One chunk per page.** Financial tables stay whole, a citation is a page you can open, and FinanceBench
+  annotates evidence by page.
+- **No vector database.** 53,901 × 1,024 vectors fit in a 221 MB NumPy file; an exact search takes about 9 ms.
+  A database would add a service and speed up nothing noticeable.
+- **No LLM framework.** Plain HTTP calls to an OpenAI-compatible API, so each step stays visible and measurable.
+  Every model call is cached on disk, so runs are reproducible and repeated questions cost nothing.
+- **Free models** from NVIDIA's API catalogue: `nemotron-3-ultra` answers, `nemotron-3.5-lightning` plans and
+  reranks, `nemotron-3.5-embed-1b` embeds. Each model is one line in `src/finrag/config.py`.
+- **Honest evaluation.** FinanceBench's answers and evidence are used only to grade, never in the index or the
+  prompts. The model judge was checked against human grades before being trusted.
 
-Prérequis : [uv](https://docs.astral.sh/uv/) et une clé gratuite [NVIDIA](https://build.nvidia.com), à placer dans `.env` (modèle : `.env.example`).
+Decisions and their reasons are logged, in French, in [Docs/decisions.md](Docs/decisions.md).
 
-Copier `data/*.jsonl` et `pdfs/` du dépôt FinanceBench dans `data/financebench/`, puis :
+## Web app
+
+![Home page of finrag with four example questions](Docs/images/home.png)
+
+A chat interface built with Next.js and FastAPI:
+
+- **Live steps** while the answer is written: the question as understood, the 15 pages selected (readable after
+  about 3 seconds), then the reading and the checks.
+- **Answer** with the key figure, the calculation line by line and the result of the checks.
+- **Sources panel**: the filing page with each figure marked; select a figure to jump to it.
+- **No answer, said clearly**: what is missing and the latest filings available. With no company named, finrag
+  asks which one instead of guessing.
+- **History** kept in the browser, and an **evaluation page** with the scores and all 21 mistakes.
+
+![Evaluation page: 119 of 150 correct, compared with GPT-4 Turbo, and what each search component adds](Docs/images/evaluation.png)
+
+## Run it
+
+Requirements: [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org) 20+, and a free
+[NVIDIA API key](https://build.nvidia.com) in `.env` (see `.env.example`).
+
+Copy `data/*.jsonl` and `pdfs/` from the [FinanceBench repository](https://github.com/patronus-ai/financebench)
+into `data/financebench/`, then build the index:
 
 ```bash
 uv sync
-uv run python -m finrag.extract      # texte des PDF
-uv run python -m finrag.retrieval    # index BM25
-uv run python -m finrag.embed        # vecteurs de sens (environ 30 min)
-uv run python -m finrag.evaluate --name mon-essai
-uv run python -m finrag.evaluate --traps --name mes-pieges
-bash checks/check.sh                 # lint, tests et types du site
+uv run python -m finrag.extract      # text of every PDF page
+uv run python -m finrag.retrieval    # BM25 index
+uv run python -m finrag.embed        # embeddings (about 30 min on the free API)
 ```
 
-### Interface web
-
-Prérequis supplémentaire : [Node.js](https://nodejs.org) 20 ou plus. Deux terminaux :
+Start the app, in two terminals:
 
 ```bash
-uv run uvicorn finrag.api:app --port 8000     # API : recherche, réponse, PDF, résultats
-cd web && npm install && npm run dev          # site : http://localhost:3000
+uv run uvicorn finrag.api:app --port 8000     # API: search, answers, PDFs, results
+cd web && npm install && npm run dev          # http://localhost:3000
 ```
 
-Le site se présente comme une conversation :
-- **Accueil** : la zone de question, le mode (approfondi par défaut, environ 1 min, ou rapide, environ 11 s) et quatre exemples, dont une question piège.
-- **Fil de conversation** : chaque réponse montre ses étapes (en direct pendant l'attente, puis repliées), le résultat, le calcul ligne par ligne et le contrôle des chiffres. Sans entreprise nommée, l'assistant demande laquelle ; si les rapports ne répondent pas, il le dit et liste les derniers rapports disponibles.
-- **Panneau Sources** à droite : la page du rapport, chaque chiffre utilisé surligné. Cliquer sur un chiffre ou sur une page lue l'ouvre. Sur téléphone, le panneau s'ouvre par-dessus le fil.
-- **Historique** à gauche : les conversations, groupées par jour et gardées dans le navigateur (aucun compte).
-- **Évaluation** (`/results`) : les scores et les 21 erreurs, lus dans `results/`.
+Evaluate and check:
 
-Chaque question est traitée seule : « Et en 2021 ? » n'est pas encore compris comme une suite.
+```bash
+uv run python -m finrag.evaluate --name my-run              # the 150 FinanceBench questions
+uv run python -m finrag.evaluate --traps --name my-traps    # the 60 unanswerable questions
+bash checks/check.sh                                        # lint, tests, web type check
+```
 
-Une question déjà posée revient du cache en moins d'une seconde ; le site l'indique avec la durée d'origine. Si la recherche par le sens de NVIDIA est indisponible, le site continue avec les mots-clés et l'affiche ; l'évaluation, elle, s'arrête plutôt que de mélanger les deux modes.
+## Project layout
 
-## Documentation
+```
+src/finrag/    extraction, search (plan, retrieval, embed, search, rerank), answers (reliable, calc,
+               numbers), evaluation (evaluate, judge, judge_check) and the API
+web/           Next.js app
+eval/          the 60 unanswerable questions
+results/       every recorded run: report.json and answers.jsonl
+tests/         unit and API tests
+Docs/          specification, decisions log, error analysis
+```
 
-- [Cahier des charges](Docs/Projet_Assistant_Recherche_Rapports_Financiers.md)
-- [Décisions](Docs/decisions.md)
+## Next steps
 
-## Données
+- **Follow-up questions** in a conversation ("And in 2021?"), by rewriting them into standalone questions,
+  measured on follow-ups written for the project.
+- **Fewer formula mistakes**: state the definition before calculating, and ask for the period when none is given.
+- **Signs**: carry losses and tax benefits as negative numbers through the calculation.
 
-FinanceBench (Patronus AI) est sous licence CC BY-NC 4.0. Il n'est pas redistribué dans ce dépôt.
+## Data
+
+FinanceBench (Patronus AI) is licensed CC BY-NC 4.0 and is not redistributed here. The filings are public
+SEC documents.

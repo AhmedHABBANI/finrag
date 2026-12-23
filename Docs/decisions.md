@@ -93,5 +93,11 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Questions indépendantes** : chaque question d'une conversation est traitée seule, comme dans l'évaluation. Les questions de suivi (« Et en 2021 ? ») viendront ensuite, avec une réécriture de la question et des questions de test écrites pour le projet, car FinanceBench ne couvre pas ce cas.
 - **Mode retenu** : le dernier mode choisi est gardé dans le navigateur ; approfondi par défaut.
 
+## 2026-12-23 — Finition (étape 5)
+- **README en anglais**, écrit pour un recruteur : résultats, fonctionnement, erreurs, choix techniques, captures. Le cahier des charges et ce journal restent en français.
+- **Analyse des 21 erreurs** (`Docs/error-analysis.md`) : lecture une par une, classées par cause. Le classement est un jugement, pas une mesure : aucun score n'en est modifié.
+- **Pas de vidéo** de démonstration, à la demande d'Ahmed : les captures du README suffisent.
+- **Version stable** avant les améliorations progressives (questions de suivi, définitions des ratios, période manquante, signes).
+
 ## Ouvert
-- Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), langue du README, échéance.
+- Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), échéance.
