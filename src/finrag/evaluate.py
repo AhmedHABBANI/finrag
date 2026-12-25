@@ -13,11 +13,18 @@ from datetime import UTC, datetime
 from statistics import median
 
 from finrag.answer import answer
-from finrag.bench import load_followups, load_intents, load_questions, load_traps
+from finrag.bench import (
+    load_followups,
+    load_intents,
+    load_periods,
+    load_questions,
+    load_traps,
+)
 from finrag.config import ANSWER_MODEL, JUDGE_MODEL, PLAN_MODEL, RESULTS
 from finrag.followup import standalone
 from finrag.intent import FILING, INTENTS, classify, early_reply, route
 from finrag.judge import judge
+from finrag.period import asks_for_period, missing_period
 from finrag.plan import latest_year, make_plan
 from finrag.reliable import reliable_answer
 from finrag.search import VARIANTS, Searcher
@@ -52,14 +59,16 @@ def produce(
 ) -> dict:
     if answerer == "simple":
         return answer(question, pages)
-    if setting == "shared" and (
-        early := early_reply(
-            classify(question),
-            make_plan(question, searcher.companies),
-            searcher.companies,
-        )
-    ):
-        return {"citations": [], "verified": True, "seconds": 0, "tokens": 0} | early
+    if setting == "shared":
+        plan = make_plan(question, searcher.companies)
+        early = early_reply(classify(question), plan, searcher.companies)
+        if early := early or missing_period(question, plan):
+            return {
+                "citations": [],
+                "verified": True,
+                "seconds": 0,
+                "tokens": 0,
+            } | early
     return reliable_answer(question, pages, thinking=answerer == "reliable")
 
 
@@ -280,6 +289,59 @@ def evaluate_followups(split: str | None, workers: int) -> tuple[list[dict], dic
     return rows, report
 
 
+def evaluate_periods(split: str | None, workers: int) -> tuple[list[dict], dict]:
+    """Demande de période : questions écrites pour le projet (décision attendue), et
+    questions de FinanceBench et pièges qui atteignent ce contrôle (à relire une par une)."""
+    items = [
+        {"source": "periods", **i}
+        for i in load_periods()
+        if split in (None, i["split"])
+    ] + [
+        {
+            "source": source,
+            "id": q["id"],
+            "split": q["split"],
+            "question": q["question"],
+        }
+        for source, load in (("financebench", load_questions), ("traps", load_traps))
+        for q in load()
+        if split in (None, q["split"])
+    ]
+    companies = Searcher("bm25").companies
+
+    def check(item: dict) -> dict:
+        plan = make_plan(item["question"], companies)
+        checked = bool(plan.companies) and plan.year is None and plan.quarter is None
+        ask = checked and asks_for_period(item["question"], plan)
+        row = item | {"checked": checked, "decision": "ask" if ask else "latest"}
+        if "expected" in item:
+            row["ok"] = row["decision"] == item["expected"]
+        return row
+
+    with ThreadPoolExecutor(workers) as pool:
+        rows = list(pool.map(check, items))
+
+    written = [r for r in rows if r["source"] == "periods"]
+    report = {
+        "periods": {
+            e: {
+                "n": sum(r["expected"] == e for r in written),
+                "correct": sum(r["ok"] for r in written if r["expected"] == e),
+            }
+            for e in ("ask", "latest")
+        },
+        "periods_not_checked": [r["id"] for r in written if not r["checked"]],
+    }
+    for source in ("financebench", "traps"):
+        subset = [r for r in rows if r["source"] == source]
+        report[source] = {
+            "n": len(subset),
+            "checked": sum(r["checked"] for r in subset),
+            "ask": [r["id"] for r in subset if r["decision"] == "ask"],
+        }
+    return rows, report
+
+
 def types(rows: list[dict]) -> list[str]:
     return sorted({r["type"] for r in rows})
 
@@ -305,6 +367,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--followups", action="store_true", help="réécriture des questions de suivi"
+    )
+    parser.add_argument(
+        "--periods", action="store_true", help="demande de période seulement"
     )
     parser.add_argument("--k", type=int, default=15)
     parser.add_argument("--limit", type=int)
@@ -335,6 +400,26 @@ def main() -> None:
             },
             rows,
         )
+        return
+
+    if args.periods:
+        rows, metrics = evaluate_periods(args.split, args.workers)
+        for r in rows:
+            if r.get("ok") is False or (r["source"] != "periods" and r["checked"]):
+                mark = "BAD" if r.get("ok") is False else r["decision"]
+                print(mark, r["source"], r["id"], "|", r["question"][:110])
+        save(
+            args.name,
+            {
+                "date": datetime.now(UTC).isoformat(timespec="seconds"),
+                "dataset": "periods",
+                "split": args.split or "all",
+                "model": PLAN_MODEL,
+                **metrics,
+            },
+            rows,
+        )
+        print(json.dumps(metrics))
         return
 
     if args.followups:

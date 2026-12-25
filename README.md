@@ -23,6 +23,11 @@ all 366 filings (53,901 pages) without being told which one holds the answer.
 - **It declines when it should.** On 60 questions written for this project whose answer is not in the
   filings (company not covered, period not published, detail never disclosed), finrag declined all 60. A
   version without finrag's checks also declines all 60: this comes mostly from the model and the instructions.
+- **Asking for the period.** Since v1.0, finrag asks which period a question means when it names none and
+  the answer depends on it. On the same run, 3 questions now get that request instead of an answer: two
+  that were wrong (Pfizer, "this 10K report") and one that was declined. The table above stays the v1.0
+  measure; with the period request: 119 correct, 19 wrong, 6 declined, 6 requests
+  ([results/step5-period-shared](results/step5-period-shared/report.json)).
 - **Speed**, one user, median of 8 questions: 58 s in thorough mode, about 11 s in fast mode.
 - **Grading.** finrag's answers are graded by a model (Qwen4 35B), which agreed with FinanceBench's human
   graders on 97.3% of 150 checked cases. The GPT-4 Turbo row uses the human grades published with FinanceBench.
@@ -38,7 +43,7 @@ flowchart LR
     W --> I{Sort the message}
     I -->|greeting, about, off topic| X[Direct reply]
     I -->|question on filings| P[Plan<br/>company, period,<br/>filing type, queries]
-    P -->|no company named| C[Ask which company]
+    P -->|no company, or no period<br/>when it matters| C[Ask which company<br/>or which period]
     P --> S[Hybrid search<br/>BM25 + embeddings,<br/>fused by rank]
     S --> F[Filter and weight<br/>by company and period]
     F --> R[LLM reranking<br/>top 40 to top 15]
@@ -58,7 +63,11 @@ flowchart LR
    filings path; 52 of 56 messages written for the project are sorted right
    ([results/intents-v4](results/intents-v4/report.json)).
 3. **Understand the question.** A fast model, helped by rules in code, extracts the company, fiscal year,
-   quarter and filing type, and writes short search queries.
+   quarter and filing type, and writes short search queries. When a covered company is named without a period
+   and the answer depends on one ("What was AMD's revenue?"), finrag asks which period and offers the filings;
+   questions about the business in general, trends or "the latest" use the most recent filing. On 30
+   questions written for the project, 29 decisions are right
+   ([results/periods-v3](results/periods-v3/report.json)).
 4. **Find the pages.** Each page of each filing is one chunk. Pages are ranked by keywords (BM25) and by
    meaning (1,024-dimension embeddings), the rankings are fused (reciprocal rank fusion), pages from other
    companies are dropped and matching periods are weighted up. A model then reorders the top 40.
@@ -129,7 +138,7 @@ A chat interface built with Next.js and FastAPI:
 - **Follow-up questions**: "And in 2019?" or "Same for Intel" are understood, and the question as finrag read it
   is shown under the message.
 - **No answer, said clearly**: what is missing and the latest filings available. With no company named, finrag
-  asks which one instead of guessing.
+  asks which one instead of guessing, and the same for the period when the answer depends on it.
 - **History** kept in the browser, and an **evaluation page** with the scores and all 21 mistakes.
 
 ![Evaluation page: 119 of 150 correct, compared with GPT-4 Turbo, and what each search component adds](Docs/images/evaluation.png)
@@ -179,7 +188,8 @@ Docs/          specification, decisions log, error analysis
 
 ## Next steps
 
-- **Fewer formula mistakes**: state the definition before calculating, and ask for the period when none is given.
+- **Fewer formula mistakes**: state the definition before calculating, and check that a result is plausible
+  (a 57% EBITDA margin for Netflix should not pass).
 - **Signs**: carry losses and tax benefits as negative numbers through the calculation.
 
 ## Data

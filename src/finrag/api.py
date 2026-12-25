@@ -23,6 +23,7 @@ from finrag.catalog import Report
 from finrag.config import ANSWER_MODEL, BENCH, RESULTS
 from finrag.followup import standalone
 from finrag.intent import classify, early_reply
+from finrag.period import missing_period
 from finrag.plan import Plan, make_plan
 from finrag.reliable import reliable_answer
 from finrag.search import Searcher
@@ -64,6 +65,9 @@ class Engine:
 
     def intent(self, question: str) -> str:
         return classify(question)
+
+    def missing_period(self, question: str, plan: Plan) -> dict | None:
+        return missing_period(question, plan)
 
     def standalone(self, question: str, history: list[dict]) -> str:
         return standalone(question, history, self.companies)
@@ -181,7 +185,30 @@ def result_view(raw: dict, catalog: dict[str, Report]) -> dict:
         "citations": [source(d, p) for d, p in raw.get("citations", [])],
         "verified": raw.get("verified", True),
         "problems": raw.get("problems", []),
+        "missing": raw.get("missing"),
     }
+
+
+def period_choices(plan: Plan, catalog: dict[str, Report], n: int = 5) -> list[dict]:
+    """Rapports proposés quand la période manque : les rapports annuels les plus récents, puis
+    le dernier rapport trimestriel ou ponctuel s'il est plus récent qu'eux."""
+    reports = sorted(
+        (r for r in catalog.values() if r.company in plan.companies),
+        key=recency,
+        reverse=True,
+    )
+    # Un 10-K et un rapport annuel de la même année : on ne propose que le premier.
+    by_year: dict[int, Report] = {}
+    for r in reports:
+        if r.kind in ("10K", "ANNUALREPORT"):
+            current = by_year.get(max(r.years))
+            if current is None or (current.kind != "10K" and r.kind == "10K"):
+                by_year[max(r.years)] = r
+    annual = [by_year[y] for y in sorted(by_year, reverse=True)][:n]
+    newer = [r for r in reports if r not in annual][:1]
+    if newer and annual and recency(newer[0]) <= recency(annual[0]):
+        newer = []
+    return [{"doc": r.doc, "label": label(r)} for r in newer + annual][:n]
 
 
 def latest_filings(plan: Plan, catalog: dict[str, Report], n: int = 3) -> list[dict]:
@@ -240,9 +267,15 @@ def steps(
             },
         )
         early = early_reply(intent, plan, engine.companies)
+        early = early or engine.missing_period(question, plan)
         if early:
             result = result_view(early, engine.catalog)
-            yield event("result", result | {"seconds": elapsed(), "filings": []})
+            filings = (
+                period_choices(plan, engine.catalog)
+                if early.get("missing") == "period"
+                else []
+            )
+            yield event("result", result | {"seconds": elapsed(), "filings": filings})
             return
         pages, warnings = engine.search(question)
         views = [page_view(p, engine.catalog) for p in pages]

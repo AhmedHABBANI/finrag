@@ -1,0 +1,30 @@
+{"id": "ask_01", "split": "dev", "expected": "ask", "question": "What was AMD's revenue?"}
+{"id": "ask_02", "split": "test", "expected": "ask", "question": "What is Nike's quick ratio?"}
+{"id": "ask_03", "split": "dev", "expected": "ask", "question": "How much did Boeing spend on capital expenditure?"}
+{"id": "ask_04", "split": "test", "expected": "ask", "question": "What was 3M's operating margin?"}
+{"id": "ask_05", "split": "dev", "expected": "ask", "question": "What dividend per share did Coca-Cola pay?"}
+{"id": "ask_06", "split": "test", "expected": "ask", "question": "What net income did Pfizer report in the annual report?"}
+{"id": "ask_07", "split": "dev", "expected": "ask", "question": "Summarize the key figures of this 10-K for Verizon."}
+{"id": "ask_08", "split": "test", "expected": "ask", "question": "Which segment grew fastest for Amazon?"}
+{"id": "ask_09", "split": "dev", "expected": "ask", "question": "What was the outcome of the shareholder vote at Foot Locker's annual meeting?"}
+{"id": "ask_10", "split": "test", "expected": "ask", "question": "How much goodwill did Oracle record?"}
+{"id": "ask_11", "split": "dev", "expected": "ask", "question": "What was Costco's effective tax rate?"}
+{"id": "ask_12", "split": "test", "expected": "ask", "question": "Did MGM Resorts' revenue grow year over year?"}
+{"id": "ask_13", "split": "dev", "expected": "ask", "question": "What was Adobe's free cash flow?"}
+{"id": "ask_14", "split": "test", "expected": "ask", "question": "How much debt did Netflix repay?"}
+{"id": "ask_15", "split": "dev", "expected": "ask", "question": "What restructuring charges did Intel book?"}
+{"id": "latest_01", "split": "dev", "expected": "latest", "question": "What industry is Amcor in?"}
+{"id": "latest_02", "split": "test", "expected": "latest", "question": "What does Salesforce sell?"}
+{"id": "latest_03", "split": "dev", "expected": "latest", "question": "Who are Boeing's main competitors?"}
+{"id": "latest_04", "split": "test", "expected": "latest", "question": "Is PG&E's business seasonal?"}
+{"id": "latest_05", "split": "dev", "expected": "latest", "question": "Has Walmart's gross margin been stable over the years?"}
+{"id": "latest_06", "split": "test", "expected": "latest", "question": "What is Apple's latest reported revenue?"}
+{"id": "latest_07", "split": "dev", "expected": "latest", "question": "What was Microsoft's most recent quarterly net income?"}
+{"id": "latest_08", "split": "test", "expected": "latest", "question": "What are the main risks of investing in Block?"}
+{"id": "latest_09", "split": "dev", "expected": "latest", "question": "Who is the current CEO of Foot Locker?"}
+{"id": "latest_10", "split": "test", "expected": "latest", "question": "How does PayPal make money?"}
+{"id": "latest_11", "split": "dev", "expected": "latest", "question": "Describe Lockheed Martin's business segments."}
+{"id": "latest_12", "split": "test", "expected": "latest", "question": "Has JPMorgan's revenue trended up over time?"}
+{"id": "latest_13", "split": "dev", "expected": "latest", "question": "What is Ulta Beauty's long-term growth strategy?"}
+{"id": "latest_14", "split": "test", "expected": "latest", "question": "Where are Corning's main manufacturing sites?"}
+{"id": "latest_15", "split": "dev", "expected": "latest", "question": "Is General Mills still paying a dividend?"}

@@ -14,6 +14,7 @@ LLM_CACHE = DATA / "cache" / "llm"
 TRAPS = ROOT / "eval" / "unanswerable.jsonl"
 INTENTS = ROOT / "eval" / "intents.jsonl"
 FOLLOWUPS = ROOT / "eval" / "followups.jsonl"
+PERIODS = ROOT / "eval" / "periods.jsonl"
 RESULTS = ROOT / "results"
 
 API_URL = "https://integrate.api.nvidia.com/v1"

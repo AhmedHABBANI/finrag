@@ -111,7 +111,11 @@ def match_company(name: str | None, companies: list[str]) -> list[str]:
 
 def latest_year(question: str) -> int | None:
     """Dernière année citée : 2022, FY2022, FY22 ou Q2'2023. None si la question n'en cite pas."""
-    years = [int(y) for y in re.findall(r"(?<!\d)(20[0-4]\d)(?!\d)", question)]
+    # « Q22023 » s'écrit parfois sans espace : le trimestre colle à l'année.
+    years = [
+        int(y)
+        for y in re.findall(r"(?:(?<!\d)|(?<=Q[1-4]))(20[0-4]\d)(?!\d)", question)
+    ]
     years += [2000 + int(y) for y in re.findall(r"FY\s?'?(\d{2})(?!\d)", question)]
     return max(years, default=None)
 

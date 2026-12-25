@@ -78,7 +78,9 @@ results incomparable with FinanceBench and with other systems.
 
 1. **State the formula before calculating**, and follow the textbook definition when the question does not give
    one (year-end vs average, which items are "quick"). Causes 1 and 3 account for 12 of the 21.
-2. **Ask for the period** when a question names none, as finrag already does for the company.
+2. **Ask for the period** when a question names none, as finrag already does for the company. *Done after
+   v1.0: the two Pfizer questions now get a request for the period
+   ([results/step5-period-shared](../results/step5-period-shared/report.json)).*
 3. **Carry signs explicitly**: a tax benefit or a loss should enter the calculation as a negative number.
 
 These are candidates for the next versions; none has been measured yet.

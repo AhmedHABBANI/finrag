@@ -190,6 +190,7 @@ export default function ChatApp() {
                   setFocus({ turn: t.id, source: null, figure: null });
                 }}
                 onClarify={(company) => ask(`${company}: ${t.question}`, t.mode)}
+                onPeriod={(filing) => ask(`${t.standalone ?? t.question} (${filing})`, t.mode)}
               />
             ))}
           </div>

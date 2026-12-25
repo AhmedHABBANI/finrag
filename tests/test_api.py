@@ -24,12 +24,19 @@ class FakeEngine:
     def intent(self, question: str) -> str:
         return "greeting" if question.lower().startswith("hey") else "filing_question"
 
+    def missing_period(self, question: str, plan: Plan) -> dict | None:
+        if "revenue" in question and plan.year is None:
+            return {"answer": "Which period?", "clarify": True, "missing": "period"}
+        return None
+
     def standalone(self, question: str, history: list[dict]) -> str:
         return "What is AMD's quick ratio in FY2022?" if history else question
 
     def plan(self, question: str) -> Plan:
         if "company" in question or question.lower().startswith("hey"):
             return Plan()
+        if "revenue" in question:
+            return Plan(companies=("AMD",))
         return Plan(companies=("AMD",), year=2022)
 
     def search(self, question: str) -> tuple[list[dict], list[str]]:
@@ -179,3 +186,15 @@ def test_follow_up_is_rewritten_before_the_search():
 def test_question_without_history_is_not_rewritten():
     events = stream(FakeEngine(RAW), "What is AMD's quick ratio in FY2022?")
     assert "rewrite" not in [name for name, _ in events]
+
+
+def test_missing_period_offers_the_filings():
+    events = stream(FakeEngine(RAW), "What was AMD's revenue?")
+    assert [name for name, _ in events] == ["plan", "result"]
+    result = events[-1][1]
+    assert result["status"] == "clarify" and result["missing"] == "period"
+    assert [f["doc"] for f in result["filings"]] == [
+        "AMD_2023Q1_10Q",
+        "AMD_2022_10K",
+        "AMD_2021_10K",
+    ]

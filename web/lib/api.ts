@@ -40,6 +40,8 @@ export type Result = {
   seconds: number;
   model_seconds?: number | null;
   filings: { doc: string; label: string }[];
+  /** What a clarification asks for. */
+  missing?: "company" | "period" | null;
 };
 
 /** An earlier exchange of the conversation, sent so that "And in 2021?" can be understood. */

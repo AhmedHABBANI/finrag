@@ -129,5 +129,14 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - Nouvelle clé testée : `nemotron-3-ultra-550b-a55b` est listé pour la clé mais renvoie toujours « Not Found ». La panne est côté NVIDIA, pas la clé.
 - Autres grands modèles gratuits testés (un appel chacun) : `nemotron-3.5-super-vl-120b-a12b` répond en 1,2 s ; `kimi-k3.1-pro`, `glm-5.3-flash`, `step-5-preview` et `minimax-m3.1-flash` dépassent 150 s.
 
+## 2026-12-25 — Demander la période
+- **Choix** : quand la question nomme une entreprise couverte sans année ni trimestre, un appel séparé du modèle rapide (`period.py`) décide s'il faut demander la période (« ask ») ou prendre le dernier rapport (« latest »). L'analyse de la question n'est pas modifiée : les plans en cache, la recherche et les réponses mesurées restent identiques.
+- **Garde-fou en code** : une formulation de tendance ou de présent (historically, over the years, stable, still, current, latest…) garde le dernier rapport sans appeler le modèle, qui demandait sinon la période pour « stable over the years » et pour une question de FinanceBench sur Best Buy jusque-là juste.
+- **Interface** : la demande propose les rapports de l'entreprise (un rapport annuel par année, plus le dernier rapport trimestriel s'il est plus récent). Choisir un rapport renvoie la question avec ce rapport ; taper « 2022 » passe par la réécriture des questions de suivi.
+- **Bug corrigé** : « Q22023 » (trimestre collé à l'année) n'était pas lu comme 2023.
+- **Mesure** : 30 questions sans période écrites pour le projet (`eval/periods.jsonl`, 15 « ask », 15 « latest »), exemples du prompt écrits sur « the company » pour ne recouper aucune question évaluée. v1 dev 14/16 ; v2 dev 16/16, puis mesure complète 28/30 dont test **12/14** (mesure aveugle de référence). v3 : ajout de « seasonal or cyclical » et « locations » après un essai dans le site (« Is Boeing's business cyclical? » demandait la période) ; ce changement touche aussi une erreur du groupe test (PG&E), donc v3 (29/30, test 13/14) n'est plus aveugle.
+- **FinanceBench** (`step5-period-shared`, rejoué depuis le cache) : 119 justes inchangées, 19 fausses, 6 abstentions, 6 demandes. Trois questions demandent la période : les deux Pfizer fausses et Foot Locker « new CEO » (abstention avant). Pièges (`step5-period-traps`) : 60/60 refusés ; Stranger Things demande la période au lieu de refuser.
+- **Publication** : le tableau du README reste la mesure v1.0 ; la mesure avec demande de période est donnée à côté.
+
 ## Ouvert
 - Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), échéance.

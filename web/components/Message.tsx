@@ -390,6 +390,32 @@ function Clarify({ disabled, onPick }: { disabled: boolean; onPick: (company: st
   );
 }
 
+function PeriodPick({
+  filings,
+  disabled,
+  onPick,
+}: {
+  filings: { doc: string; label: string }[];
+  disabled: boolean;
+  onPick: (filing: string) => void;
+}) {
+  return (
+    <div className="callout callout--ink">
+      <p className="callout__title">Which period do you mean?</p>
+      <p>The answer depends on the filing. Pick one, or type a fiscal year or quarter below.</p>
+      {filings.length > 0 && (
+        <div className="choices" aria-label="Filings">
+          {filings.map((f) => (
+            <button key={f.doc} type="button" className="btn" disabled={disabled} onClick={() => onPick(f.label)}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** One question and finrag's reply. */
 export default function Message({
   turn,
@@ -399,6 +425,7 @@ export default function Message({
   onSources,
   onRetry,
   onClarify,
+  onPeriod,
 }: {
   turn: Turn;
   focus: Focus | null;
@@ -407,6 +434,7 @@ export default function Message({
   onSources: () => void;
   onRetry: () => void;
   onClarify: (company: string) => void;
+  onPeriod: (filing: string) => void;
 }) {
   const { result, error, plan } = turn;
   let body = null;
@@ -421,6 +449,8 @@ export default function Message({
       </div>
     );
   else if (result?.status === "chat") body = <p className="answer">{result.answer}</p>;
+  else if (result?.status === "clarify" && result.missing === "period")
+    body = <PeriodPick filings={result.filings} disabled={busy} onPick={onPeriod} />;
   else if (result?.status === "clarify") body = <Clarify disabled={busy} onPick={onClarify} />;
   else if (result?.status === "abstain") body = <NoAnswer result={result} plan={plan} />;
   else if (result)

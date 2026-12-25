@@ -3,7 +3,7 @@
 import hashlib
 import json
 
-from finrag.config import BENCH, FOLLOWUPS, INTENTS, TRAPS
+from finrag.config import BENCH, FOLLOWUPS, INTENTS, PERIODS, TRAPS
 
 
 def split_of(company: str) -> str:
@@ -46,6 +46,13 @@ def load_followups() -> list[dict]:
     """Conversations écrites pour ce projet, avec ce que la question réécrite doit contenir
     (eval/followups.jsonl)."""
     with FOLLOWUPS.open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
+def load_periods() -> list[dict]:
+    """Questions sans période écrites pour ce projet, avec la décision attendue
+    (eval/periods.jsonl) : demander la période, ou prendre le dernier rapport."""
+    with PERIODS.open(encoding="utf-8") as f:
         return [json.loads(line) for line in f]
 
 

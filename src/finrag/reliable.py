@@ -165,6 +165,7 @@ def missing_detail(plan: Plan) -> dict | None:
         "answer": "Which company is the question about?",
         "abstain": False,
         "clarify": True,
+        "missing": "company",
     }
 
 
