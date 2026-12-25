@@ -16,11 +16,12 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from finrag.bench import load_questions
 from finrag.catalog import Report
 from finrag.config import ANSWER_MODEL, BENCH, RESULTS
+from finrag.followup import standalone
 from finrag.intent import classify, early_reply
 from finrag.plan import Plan, make_plan
 from finrag.reliable import reliable_answer
@@ -64,6 +65,9 @@ class Engine:
     def intent(self, question: str) -> str:
         return classify(question)
 
+    def standalone(self, question: str, history: list[dict]) -> str:
+        return standalone(question, history, self.companies)
+
     def search(self, question: str) -> tuple[list[dict], list[str]]:
         """Pages trouvées, et les étapes de recherche qui ont échoué sans bloquer la réponse."""
         pages = self.searcher.search(question, K)
@@ -106,9 +110,20 @@ app.add_middleware(
 )
 
 
+class Exchange(BaseModel):
+    """Un échange précédent de la conversation : la question telle que comprise, la réponse."""
+
+    question: str = Field(max_length=1000)
+    answer: str = Field(max_length=4000)
+
+
 class Ask(BaseModel):
-    question: str = Field(min_length=3, max_length=1000)
+    # « Nike » ou « hi » suffisent dans une conversation ; un message vide est refusé.
+    question: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
+    ]
     mode: Literal["thorough", "fast"] = "thorough"
+    history: list[Exchange] = Field(default=[], max_length=10)
 
 
 def event(name: str, data: object) -> str:
@@ -195,13 +210,21 @@ def explain(exc: Exception) -> str:
     return f"{type(exc).__name__}: {text}"
 
 
-def steps(question: str, mode: str, engine: Engine) -> Iterator[str]:
+def steps(
+    question: str, mode: str, engine: Engine, history: list[dict] | None = None
+) -> Iterator[str]:
     start = time.perf_counter()
 
     def elapsed() -> float:
         return round(time.perf_counter() - start, 1)
 
     try:
+        # Une question de suivi (« Et en 2021 ? ») est d'abord réécrite en question autonome.
+        if history:
+            rewritten = engine.standalone(question, history)
+            if rewritten != question:
+                question = rewritten
+                yield event("rewrite", {"question": question})
         # Le type de message et l'analyse de la question sont demandés en même temps.
         with ThreadPoolExecutor(2) as pool:
             intent = pool.submit(engine.intent, question)
@@ -241,7 +264,12 @@ def steps(question: str, mode: str, engine: Engine) -> Iterator[str]:
 @app.post("/api/ask")
 def ask(body: Ask, engine: EngineDep) -> StreamingResponse:
     return StreamingResponse(
-        steps(body.question.strip(), body.mode, engine),
+        steps(
+            body.question.strip(),
+            body.mode,
+            engine,
+            [e.model_dump() for e in body.history],
+        ),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

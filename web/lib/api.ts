@@ -42,7 +42,11 @@ export type Result = {
   filings: { doc: string; label: string }[];
 };
 
+/** An earlier exchange of the conversation, sent so that "And in 2021?" can be understood. */
+export type Exchange = { question: string; answer: string };
+
 export type StreamEvent =
+  | { type: "rewrite"; data: { question: string } }
   | { type: "plan"; data: Plan }
   | { type: "pages"; data: { pages: Source[]; seconds: number; warnings?: string[] } }
   | { type: "result"; data: Result }
@@ -52,13 +56,14 @@ export type StreamEvent =
 export async function ask(
   question: string,
   mode: Mode,
+  history: Exchange[],
   onEvent: (event: StreamEvent) => void,
   signal: AbortSignal,
 ): Promise<void> {
   const response = await fetch(`${API_URL}/api/ask`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, mode }),
+    body: JSON.stringify({ question, mode, history }),
     signal,
   });
   if (!response.ok || !response.body) {

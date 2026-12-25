@@ -640,7 +640,17 @@ ol {
 }
 .turn__q {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.turn__q p.turn__read {
+  max-width: 82%;
+  padding: 0 4px;
+  background: none;
+  font-size: 13px;
+  color: var(--ink);
+  text-align: right;
 }
 .turn__q p {
   max-width: 82%;

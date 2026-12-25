@@ -117,5 +117,17 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Coût** : PyTorch en dépendance (environ 1 Go) et 3 Go de poids dans `data/models/`, non versionnés. Le projet ne dépend plus d'un service externe pour la recherche.
 - **Modèle de réponse** : `nemotron-3-ultra` est toujours listé « Free Endpoint » mais renvoie « Not Found » pour ce compte. En attente ; le site affiche un message clair.
 
+## 2026-12-25 — Questions de suivi
+- **Choix** : réécrire le dernier message en question autonome avec le modèle rapide (`followup.py`), à partir des 3 derniers échanges (question telle que comprise, réponse coupée à 300 caractères). La question réécrite suit le chemin habituel ; le modèle de réponse ne voit jamais la conversation.
+- **Rejeté** : renvoyer tout l'historique au modèle de réponse. Chaque réponse s'appuie sur 15 pages, le contexte grossirait à chaque tour, et la recherche ne saurait toujours pas quoi chercher pour « Et en 2021 ? ».
+- **Garde-fous en code** : un message complet (entreprise et année écrites, au moins 6 mots, ne commençant pas par « and », « what about »…) ou une politesse n'est pas réécrit. Le modèle reformulait sinon « Thanks! » en question sur AMD, ce qui l'aurait envoyé vers la recherche.
+- **Mesure** : 40 conversations écrites pour le projet (`eval/followups.jsonl`), avec l'entreprise, l'année et le sujet attendus, ou le message inchangé. Réglages sur dev : 17/21 (v1), 17/21 (v2, réponse SAME), 20/21 (v3, garde-fous et exemples), 21/21 (v4). Mesure finale v4 : 38/40, dont 17/19 sur test. Les deux erreurs sont dans des conversations à plusieurs tours : une comparaison perd une des deux entreprises ; « Same for Costco » reprend l'année d'un échange plus ancien que le dernier.
+- **Interface** : le site envoie les échanges terminés de la conversation ; la question réécrite s'affiche sous le message (« Read as … »). Le bouton de précision de l'entreprise reste inchangé ; répondre « Nike » dans le fil marche aussi.
+- **Non mesuré** : l'effet sur les réponses finales, faute de modèle de réponse disponible (Ultra renvoie « Not Found »).
+
+## 2026-12-25 — Modèle de réponse indisponible
+- Nouvelle clé testée : `nemotron-3-ultra-550b-a55b` est listé pour la clé mais renvoie toujours « Not Found ». La panne est côté NVIDIA, pas la clé.
+- Autres grands modèles gratuits testés (un appel chacun) : `nemotron-3.5-super-vl-120b-a12b` répond en 1,2 s ; `kimi-k3.1-pro`, `glm-5.3-flash`, `step-5-preview` et `minimax-m3.1-flash` dépassent 150 s.
+
 ## Ouvert
 - Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), échéance.

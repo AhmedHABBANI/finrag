@@ -2,11 +2,13 @@
 // Questions run here, outside any component, so an answer keeps coming while the user
 // visits another page of the site.
 
-import { ask, type Mode, type Plan, type Result, type Source } from "./api";
+import { ask, type Exchange, type Mode, type Plan, type Result, type Source } from "./api";
 
 export type Turn = {
   id: string;
   question: string;
+  /** The question as finrag read it, when a follow-up was rewritten ("And in 2021?"). */
+  standalone?: string | null;
   mode: Mode;
   at: number;
   status: "running" | "done" | "error";
@@ -115,11 +117,25 @@ export function isRunning(chat: Conversation | undefined): boolean {
   return !!chat?.turns.some((t) => t.status === "running");
 }
 
+const HISTORY = 3;
+
+/** The answered exchanges before a turn, as finrag understood them. */
+function historyBefore(chatId: string, turnId?: string): Exchange[] {
+  const turns = getChats().find((c) => c.id === chatId)?.turns ?? [];
+  const end = turnId ? turns.findIndex((t) => t.id === turnId) : -1;
+  return (end >= 0 ? turns.slice(0, end) : turns)
+    .filter((t) => t.status === "done" && t.result)
+    .slice(-HISTORY)
+    .map((t) => ({ question: t.standalone ?? t.question, answer: t.result?.answer ?? "" }));
+}
+
 /** Asks a question in a conversation. With `replace`, the answer takes the place of that turn. */
 export function send(chatId: string, question: string, mode: Mode, replace?: string): string {
+  const history = historyBefore(chatId, replace);
   const turn: Turn = {
     id: replace ?? newId(),
     question,
+    standalone: null,
     mode,
     at: Date.now(),
     status: "running",
@@ -149,8 +165,10 @@ export function send(chatId: string, question: string, mode: Mode, replace?: str
   ask(
     question,
     mode,
+    history,
     (e) => {
-      if (e.type === "plan") set({ plan: e.data });
+      if (e.type === "rewrite") set({ standalone: e.data.question });
+      else if (e.type === "plan") set({ plan: e.data });
       else if (e.type === "pages")
         set({ pages: e.data.pages, searchSeconds: e.data.seconds, warnings: e.data.warnings ?? [] });
       else if (e.type === "result") set({ result: e.data, status: "done" });

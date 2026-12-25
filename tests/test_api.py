@@ -24,6 +24,9 @@ class FakeEngine:
     def intent(self, question: str) -> str:
         return "greeting" if question.lower().startswith("hey") else "filing_question"
 
+    def standalone(self, question: str, history: list[dict]) -> str:
+        return "What is AMD's quick ratio in FY2022?" if history else question
+
     def plan(self, question: str) -> Plan:
         if "company" in question or question.lower().startswith("hey"):
             return Plan()
@@ -40,11 +43,19 @@ class FakeEngine:
         return self.raw
 
 
-def stream(engine: FakeEngine, question: str, mode: str = "thorough") -> list:
+def stream(
+    engine: FakeEngine,
+    question: str,
+    mode: str = "thorough",
+    history: list | None = None,
+) -> list:
     api.app.dependency_overrides[api.get_engine] = lambda: engine
     try:
         client = TestClient(api.app)
-        response = client.post("/api/ask", json={"question": question, "mode": mode})
+        response = client.post(
+            "/api/ask",
+            json={"question": question, "mode": mode, "history": history or []},
+        )
     finally:
         api.app.dependency_overrides.clear()
     assert response.headers["content-type"].startswith("text/event-stream")
@@ -153,3 +164,18 @@ def test_greeting_gets_a_direct_reply_without_search():
 def test_missing_model_is_explained():
     exc = RuntimeError('nvidia/some-model : HTTP 404: {"title":"Not Found"}')
     assert "cannot be reached" in api.explain(exc)
+
+
+def test_follow_up_is_rewritten_before_the_search():
+    history = [{"question": "What is AMD's quick ratio in FY2022?", "answer": "1.57"}]
+    events = stream(FakeEngine(RAW), "And in 2021?", history=history)
+    assert events[0] == (
+        "rewrite",
+        {"question": "What is AMD's quick ratio in FY2022?"},
+    )
+    assert [name for name, _ in events[1:]] == ["plan", "pages", "result"]
+
+
+def test_question_without_history_is_not_rewritten():
+    events = stream(FakeEngine(RAW), "What is AMD's quick ratio in FY2022?")
+    assert "rewrite" not in [name for name, _ in events]

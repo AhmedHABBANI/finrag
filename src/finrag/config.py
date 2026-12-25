@@ -13,6 +13,7 @@ QUERY_CACHE = Path(os.environ.get("FINRAG_QUERY_CACHE", DATA / "cache" / "querie
 LLM_CACHE = DATA / "cache" / "llm"
 TRAPS = ROOT / "eval" / "unanswerable.jsonl"
 INTENTS = ROOT / "eval" / "intents.jsonl"
+FOLLOWUPS = ROOT / "eval" / "followups.jsonl"
 RESULTS = ROOT / "results"
 
 API_URL = "https://integrate.api.nvidia.com/v1"

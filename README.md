@@ -34,7 +34,8 @@ Every number in this README comes from a recorded run in [`results/`](results/).
 
 ```mermaid
 flowchart LR
-    Q[Message] --> I{Sort the message}
+    Q[Message] --> W[Rewrite a follow-up<br/>as a full question]
+    W --> I{Sort the message}
     I -->|greeting, about, off topic| X[Direct reply]
     I -->|question on filings| P[Plan<br/>company, period,<br/>filing type, queries]
     P -->|no company named| C[Ask which company]
@@ -47,19 +48,24 @@ flowchart LR
     K -->|evidence missing| D[Decline, list the<br/>latest filings]
 ```
 
-1. **Sort the message.** Greetings, questions about finrag and off-topic requests get a direct reply
+1. **Read follow-ups.** In a conversation, a fast model rewrites a message such as "And in 2021?" into a full
+   question, using the last three exchanges; a complete question or a greeting is kept as written. On 40
+   conversations written for the project, 38 rewrites are right, including 17 of the 19 kept out of tuning
+   ([results/followups-v4](results/followups-v4/report.json)). Only the rewritten question goes further: the
+   answer model never sees the conversation.
+2. **Sort the message.** Greetings, questions about finrag and off-topic requests get a direct reply
    instead of a search. All 150 FinanceBench questions and 59 of the 60 unanswerable ones stay on the
    filings path; 52 of 56 messages written for the project are sorted right
    ([results/intents-v4](results/intents-v4/report.json)).
-2. **Understand the question.** A fast model, helped by rules in code, extracts the company, fiscal year,
+3. **Understand the question.** A fast model, helped by rules in code, extracts the company, fiscal year,
    quarter and filing type, and writes short search queries.
-3. **Find the pages.** Each page of each filing is one chunk. Pages are ranked by keywords (BM25) and by
+4. **Find the pages.** Each page of each filing is one chunk. Pages are ranked by keywords (BM25) and by
    meaning (1,024-dimension embeddings), the rankings are fused (reciprocal rank fusion), pages from other
    companies are dropped and matching periods are weighted up. A model then reorders the top 40.
-4. **Answer with figures, not prose.** The model copies each figure it uses with its page and writes the
+5. **Answer with figures, not prose.** The model copies each figure it uses with its page and writes the
    formula; **Python does the arithmetic**. Each figure must be found on the page it cites, otherwise the
    model gets one chance to fix it or must decline.
-5. **Show the evidence.** The web app marks every figure on the PDF page, so a reader can check it in one click.
+6. **Show the evidence.** The web app marks every figure on the PDF page, so a reader can check it in one click.
 
 ### What each search component adds
 
@@ -120,6 +126,8 @@ A chat interface built with Next.js and FastAPI:
   about 3 seconds), then the reading and the checks.
 - **Answer** with the key figure, the calculation line by line and the result of the checks.
 - **Sources panel**: the filing page with each figure marked; select a figure to jump to it.
+- **Follow-up questions**: "And in 2019?" or "Same for Intel" are understood, and the question as finrag read it
+  is shown under the message.
 - **No answer, said clearly**: what is missing and the latest filings available. With no company named, finrag
   asks which one instead of guessing.
 - **History** kept in the browser, and an **evaluation page** with the scores and all 21 mistakes.
@@ -171,8 +179,6 @@ Docs/          specification, decisions log, error analysis
 
 ## Next steps
 
-- **Follow-up questions** in a conversation ("And in 2021?"), by rewriting them into standalone questions,
-  measured on follow-ups written for the project.
 - **Fewer formula mistakes**: state the definition before calculating, and ask for the period when none is given.
 - **Signs**: carry losses and tax benefits as negative numbers through the calculation.
 

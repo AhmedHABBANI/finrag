@@ -13,11 +13,12 @@ from datetime import UTC, datetime
 from statistics import median
 
 from finrag.answer import answer
-from finrag.bench import load_intents, load_questions, load_traps
+from finrag.bench import load_followups, load_intents, load_questions, load_traps
 from finrag.config import ANSWER_MODEL, JUDGE_MODEL, PLAN_MODEL, RESULTS
+from finrag.followup import standalone
 from finrag.intent import FILING, INTENTS, classify, early_reply, route
 from finrag.judge import judge
-from finrag.plan import make_plan
+from finrag.plan import latest_year, make_plan
 from finrag.reliable import reliable_answer
 from finrag.search import VARIANTS, Searcher
 
@@ -226,6 +227,59 @@ def evaluate_intents(split: str | None, workers: int) -> tuple[list[dict], dict]
     return rows, report
 
 
+def same_text(a: str, b: str) -> bool:
+    def norm(text: str) -> str:
+        return " ".join(text.split()).strip(" ?.!").casefold()
+
+    return norm(a) == norm(b)
+
+
+def evaluate_followups(split: str | None, workers: int) -> tuple[list[dict], dict]:
+    """Réécriture des questions de suivi : entreprise, année et sujet attendus, ou message
+    laissé tel quel quand il se comprend seul."""
+    items = [i for i in load_followups() if split in (None, i["split"])]
+    companies = Searcher("bm25").companies
+
+    def check(item: dict) -> dict:
+        question = standalone(item["message"], item["history"], companies)
+        if item.get("unchanged"):
+            return item | {
+                "rewritten": question,
+                "ok": same_text(question, item["message"]),
+            }
+        found = make_plan(question, companies).companies
+        checks = {
+            "company_ok": set(found) == set(item["companies"]),
+            "year_ok": latest_year(question) == item["year"],
+            "topic_ok": any(k in question.lower() for k in item["mentions"]),
+        }
+        return item | {
+            "rewritten": question,
+            "found_companies": list(found),
+            **checks,
+            "ok": all(checks.values()),
+        }
+
+    with ThreadPoolExecutor(workers) as pool:
+        rows = list(pool.map(check, items))
+
+    def score(subset: list[dict], key: str = "ok") -> dict:
+        return {"n": len(subset), "correct": sum(r[key] for r in subset)}
+
+    follow = [r for r in rows if not r.get("unchanged")]
+    report = {
+        "all": score(rows),
+        "by_kind": {
+            kind: score([r for r in rows if r["id"].startswith(kind + "_")])
+            for kind in dict.fromkeys(r["id"].rsplit("_", 1)[0] for r in rows)
+        },
+        "follow_ups": {
+            key: score(follow, key) for key in ("company_ok", "year_ok", "topic_ok")
+        },
+    }
+    return rows, report
+
+
 def types(rows: list[dict]) -> list[str]:
     return sorted({r["type"] for r in rows})
 
@@ -248,6 +302,9 @@ def main() -> None:
     parser.add_argument("--retrieval-only", action="store_true")
     parser.add_argument(
         "--intents", action="store_true", help="classement des messages seulement"
+    )
+    parser.add_argument(
+        "--followups", action="store_true", help="réécriture des questions de suivi"
     )
     parser.add_argument("--k", type=int, default=15)
     parser.add_argument("--limit", type=int)
@@ -278,6 +335,31 @@ def main() -> None:
             },
             rows,
         )
+        return
+
+    if args.followups:
+        rows, metrics = evaluate_followups(args.split, args.workers)
+        for r in rows:
+            print(
+                "ok " if r["ok"] else "BAD",
+                r["id"],
+                "|",
+                r["message"],
+                "->",
+                r["rewritten"],
+            )
+        save(
+            args.name,
+            {
+                "date": datetime.now(UTC).isoformat(timespec="seconds"),
+                "dataset": "followups",
+                "split": args.split or "all",
+                "model": PLAN_MODEL,
+                **metrics,
+            },
+            rows,
+        )
+        print(json.dumps(metrics, indent=1))
         return
 
     source = load_traps() if args.traps else load_questions()

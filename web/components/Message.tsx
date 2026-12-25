@@ -430,6 +430,11 @@ export default function Message({
     <article className="turn" aria-label={turn.question}>
       <div className="turn__q">
         <p>{turn.question}</p>
+        {turn.standalone && (
+          <p className="turn__read">
+            <span className="muted">Read as</span> {turn.standalone}
+          </p>
+        )}
       </div>
       <div className="turn__a">
         <span className="turn__avatar">

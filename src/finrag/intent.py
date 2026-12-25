@@ -51,8 +51,8 @@ REPLIES = {
         "earnings releases, mostly from 2015 to 2023). I find the pages that hold the answer, "
         "copy each figure with its page, do the arithmetic in code and mark the figures on "
         "the filing so you can check them. When the filings don't hold the answer, I say so. "
-        "The list of companies is under “Companies covered”. Each question is answered on its "
-        "own: name the company and the period."
+        "The list of companies is under “Companies covered”. You can ask a follow-up such as "
+        "“And in 2021?”: I rewrite it into a full question before searching."
     ),
     "off_topic": (
         "I can only answer questions about the filings of the {count} companies I cover: "

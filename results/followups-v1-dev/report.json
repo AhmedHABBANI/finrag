@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-25T13:15:40+00:00",
+  "dataset": "followups",
+  "split": "dev",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "all": {
+    "n": 21,
+    "correct": 17
+  },
+  "by_kind": {
+    "year": {
+      "n": 3,
+      "correct": 2
+    },
+    "company": {
+      "n": 3,
+      "correct": 3
+    },
+    "metric": {
+      "n": 3,
+      "correct": 3
+    },
+    "ref": {
+      "n": 2,
+      "correct": 2
+    },
+    "clarify": {
+      "n": 2,
+      "correct": 2
+    },
+    "multi": {
+      "n": 2,
+      "correct": 2
+    },
+    "self": {
+      "n": 3,
+      "correct": 1
+    },
+    "chat": {
+      "n": 3,
+      "correct": 2
+    }
+  },
+  "follow_ups": {
+    "company_ok": {
+      "n": 15,
+      "correct": 14
+    },
+    "year_ok": {
+      "n": 15,
+      "correct": 15
+    },
+    "topic_ok": {
+      "n": 15,
+      "correct": 14
+    }
+  }
+}
