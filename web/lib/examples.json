@@ -1,0 +1,659 @@
+[
+  {
+    "who": "AMD · FY2022",
+    "kind": "Ratio",
+    "question": "Does AMD have a reasonably healthy liquidity profile based on its quick ratio for FY22? If the quick ratio is not relevant to measure liquidity, please state that and explain why.",
+    "recorded": {
+      "date": "2026-12-25",
+      "plan": {
+        "companies": [
+          "AMD"
+        ],
+        "named_company": "AMD",
+        "year": 2022,
+        "quarter": null
+      },
+      "pages": {
+        "pages": [
+          {
+            "doc": "AMD_2022_10K",
+            "page": 56,
+            "label": "AMD, 10-K 2022"
+          },
+          {
+            "doc": "AMD_2022_annualreport",
+            "page": 66,
+            "label": "AMD, Annual report 2022"
+          },
+          {
+            "doc": "AMD_2021_10K",
+            "page": 53,
+            "label": "AMD, 10-K 2021"
+          },
+          {
+            "doc": "AMD_2020_10K",
+            "page": 54,
+            "label": "AMD, 10-K 2020"
+          },
+          {
+            "doc": "AMD_2017_10K",
+            "page": 62,
+            "label": "AMD, 10-K 2017"
+          },
+          {
+            "doc": "AMD_2022_10K",
+            "page": 101,
+            "label": "AMD, 10-K 2022"
+          },
+          {
+            "doc": "AMD_2016_10K",
+            "page": 58,
+            "label": "AMD, 10-K 2016"
+          },
+          {
+            "doc": "AMD_2019_10K",
+            "page": 48,
+            "label": "AMD, 10-K 2019"
+          },
+          {
+            "doc": "AMD_2015_10K",
+            "page": 58,
+            "label": "AMD, 10-K 2015"
+          },
+          {
+            "doc": "AMD_2022_annualreport",
+            "page": 113,
+            "label": "AMD, Annual report 2022"
+          },
+          {
+            "doc": "AMD_2018_10K",
+            "page": 53,
+            "label": "AMD, 10-K 2018"
+          },
+          {
+            "doc": "AMD_2022_annualreport",
+            "page": 76,
+            "label": "AMD, Annual report 2022"
+          },
+          {
+            "doc": "AMD_2022_annualreport",
+            "page": 67,
+            "label": "AMD, Annual report 2022"
+          },
+          {
+            "doc": "AMD_2022_10K",
+            "page": 66,
+            "label": "AMD, 10-K 2022"
+          },
+          {
+            "doc": "AMD_2022_10K",
+            "page": 57,
+            "label": "AMD, 10-K 2022"
+          }
+        ],
+        "seconds": 11.6,
+        "warnings": []
+      },
+      "result": {
+        "status": "answer",
+        "answer": "Yes. AMD's quick ratio for FY22 is 1.57, meaning its most liquid assets (cash and cash equivalents, short-term investments, and net accounts receivable) cover about 1.57x total current liabilities. The quick ratio is relevant to liquidity here; a ratio above 1.0 is generally considered healthy because it indicates AMD can meet short-term obligations without relying on inventory sales. Period: fiscal year ended December 31, 2022. Definition: quick ratio = (cash + short-term investments + net accounts receivable) / total current liabilities.",
+        "inputs": [
+          {
+            "id": "a",
+            "label": "Cash and cash equivalents FY22",
+            "value": 4835.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "AMD_2022_10K",
+              "page": 56,
+              "label": "AMD, 10-K 2022"
+            }
+          },
+          {
+            "id": "b",
+            "label": "Short-term investments FY22",
+            "value": 1020.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "AMD_2022_10K",
+              "page": 56,
+              "label": "AMD, 10-K 2022"
+            }
+          },
+          {
+            "id": "c",
+            "label": "Accounts receivable, net FY22",
+            "value": 4126.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "AMD_2022_10K",
+              "page": 56,
+              "label": "AMD, 10-K 2022"
+            }
+          },
+          {
+            "id": "d",
+            "label": "Total current liabilities FY22",
+            "value": 6369.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "AMD_2022_10K",
+              "page": 56,
+              "label": "AMD, 10-K 2022"
+            }
+          }
+        ],
+        "calculations": [
+          {
+            "id": "r1",
+            "label": "Quick ratio FY22",
+            "expression": "(a + b + c) / d",
+            "display": "1.57",
+            "unit": "ratio"
+          }
+        ],
+        "citations": [
+          {
+            "doc": "AMD_2022_10K",
+            "page": 56,
+            "label": "AMD, 10-K 2022"
+          }
+        ],
+        "verified": true,
+        "problems": [],
+        "missing": null,
+        "seconds": 27.3,
+        "model_seconds": 15.73,
+        "filings": []
+      },
+      "at": {
+        "plan": 10.0,
+        "pages": 11.9,
+        "result": 27.6
+      }
+    }
+  },
+  {
+    "who": "Adobe · FY2022",
+    "kind": "Several ratios",
+    "question": "Does Adobe have an improving Free cashflow conversion as of FY2022?",
+    "recorded": {
+      "date": "2026-12-25",
+      "plan": {
+        "companies": [
+          "Adobe"
+        ],
+        "named_company": "Adobe",
+        "year": 2022,
+        "quarter": null
+      },
+      "pages": {
+        "pages": [
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 57,
+            "label": "Adobe, 10-K 2022"
+          },
+          {
+            "doc": "ADOBE_2022Q2_10Q",
+            "page": 3,
+            "label": "Adobe, 10-Q 2022 Q2"
+          },
+          {
+            "doc": "ADOBE_2022Q2_10Q",
+            "page": 8,
+            "label": "Adobe, 10-Q 2022 Q2"
+          },
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 54,
+            "label": "Adobe, 10-K 2022"
+          },
+          {
+            "doc": "ADOBE_2022Q2_10Q",
+            "page": 4,
+            "label": "Adobe, 10-Q 2022 Q2"
+          },
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 74,
+            "label": "Adobe, 10-K 2022"
+          },
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 52,
+            "label": "Adobe, 10-K 2022"
+          },
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 63,
+            "label": "Adobe, 10-K 2022"
+          },
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 53,
+            "label": "Adobe, 10-K 2022"
+          },
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 69,
+            "label": "Adobe, 10-K 2022"
+          },
+          {
+            "doc": "ADOBE_2022Q2_10Q",
+            "page": 12,
+            "label": "Adobe, 10-Q 2022 Q2"
+          },
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 47,
+            "label": "Adobe, 10-K 2022"
+          },
+          {
+            "doc": "ADOBE_2022Q2_10Q",
+            "page": 2,
+            "label": "Adobe, 10-Q 2022 Q2"
+          },
+          {
+            "doc": "ADOBE_2022Q2_10Q",
+            "page": 7,
+            "label": "Adobe, 10-Q 2022 Q2"
+          },
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 56,
+            "label": "Adobe, 10-K 2022"
+          }
+        ],
+        "seconds": 4.4,
+        "warnings": []
+      },
+      "result": {
+        "status": "answer",
+        "answer": "Yes. Defining free cash flow as net cash provided by operating activities minus purchases of property and equipment, and free cash flow conversion as free cash flow divided by net income, Adobe's conversion improved from 142.7% in FY2021 to 155.5% in FY2022 (fiscal year ended December 2, 2022), as free cash flow rose while net income was roughly flat.",
+        "inputs": [
+          {
+            "id": "a",
+            "label": "Net cash provided by operating activities FY2022",
+            "value": 7838.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "ADOBE_2022_10K",
+              "page": 57,
+              "label": "Adobe, 10-K 2022"
+            }
+          },
+          {
+            "id": "b",
+            "label": "Purchases of property and equipment FY2022",
+            "value": -442.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "ADOBE_2022_10K",
+              "page": 57,
+              "label": "Adobe, 10-K 2022"
+            }
+          },
+          {
+            "id": "c",
+            "label": "Net income FY2022",
+            "value": 4756.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "ADOBE_2022_10K",
+              "page": 54,
+              "label": "Adobe, 10-K 2022"
+            }
+          },
+          {
+            "id": "d",
+            "label": "Net cash provided by operating activities FY2021",
+            "value": 7230.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "ADOBE_2022_10K",
+              "page": 57,
+              "label": "Adobe, 10-K 2022"
+            }
+          },
+          {
+            "id": "e",
+            "label": "Purchases of property and equipment FY2021",
+            "value": -348.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "ADOBE_2022_10K",
+              "page": 57,
+              "label": "Adobe, 10-K 2022"
+            }
+          },
+          {
+            "id": "f",
+            "label": "Net income FY2021",
+            "value": 4822.0,
+            "unit": "USD millions",
+            "source": {
+              "doc": "ADOBE_2022_10K",
+              "page": 54,
+              "label": "Adobe, 10-K 2022"
+            }
+          }
+        ],
+        "calculations": [
+          {
+            "id": "r1",
+            "label": "Free cash flow FY2022 (operating cash flow + purchases of property and equipment)",
+            "expression": "a + b",
+            "display": "7,396",
+            "unit": "USD millions"
+          },
+          {
+            "id": "r2",
+            "label": "Free cash flow conversion FY2022 (FCF / net income)",
+            "expression": "r1 / c * 100",
+            "display": "155.5",
+            "unit": "%"
+          },
+          {
+            "id": "r3",
+            "label": "Free cash flow FY2021",
+            "expression": "d + e",
+            "display": "6,882",
+            "unit": "USD millions"
+          },
+          {
+            "id": "r4",
+            "label": "Free cash flow conversion FY2021 (FCF / net income)",
+            "expression": "r3 / f * 100",
+            "display": "142.7",
+            "unit": "%"
+          }
+        ],
+        "citations": [
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 57,
+            "label": "Adobe, 10-K 2022"
+          },
+          {
+            "doc": "ADOBE_2022_10K",
+            "page": 54,
+            "label": "Adobe, 10-K 2022"
+          }
+        ],
+        "verified": true,
+        "problems": [],
+        "missing": null,
+        "seconds": 60.7,
+        "model_seconds": 56.23,
+        "filings": []
+      },
+      "at": {
+        "plan": 3.1,
+        "pages": 4.8,
+        "result": 61.0
+      }
+    }
+  },
+  {
+    "who": "CVS Health · Q2 2022",
+    "kind": "Yes or no",
+    "question": "Has CVS Health paid dividends to common shareholders in Q2 of FY2022?",
+    "recorded": {
+      "date": "2026-12-25",
+      "plan": {
+        "companies": [
+          "CVS Health"
+        ],
+        "named_company": "CVS Health",
+        "year": 2022,
+        "quarter": 2
+      },
+      "pages": {
+        "pages": [
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 92,
+            "label": "CVS Health, 10-K 2022"
+          },
+          {
+            "doc": "CVSHEALTH_2016_10K",
+            "page": 209,
+            "label": "CVS Health, 10-K 2016"
+          },
+          {
+            "doc": "CVSHEALTH_2020_10K",
+            "page": 108,
+            "label": "CVS Health, 10-K 2020"
+          },
+          {
+            "doc": "CVSHEALTH_2019_10K",
+            "page": 93,
+            "label": "CVS Health, 10-K 2019"
+          },
+          {
+            "doc": "CVSHEALTH_2016_10K",
+            "page": 204,
+            "label": "CVS Health, 10-K 2016"
+          },
+          {
+            "doc": "CVSHEALTH_2016_10K",
+            "page": 207,
+            "label": "CVS Health, 10-K 2016"
+          },
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 113,
+            "label": "CVS Health, 10-K 2022"
+          },
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 108,
+            "label": "CVS Health, 10-K 2022"
+          },
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 111,
+            "label": "CVS Health, 10-K 2022"
+          },
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 107,
+            "label": "CVS Health, 10-K 2022"
+          },
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 112,
+            "label": "CVS Health, 10-K 2022"
+          },
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 168,
+            "label": "CVS Health, 10-K 2022"
+          },
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 109,
+            "label": "CVS Health, 10-K 2022"
+          },
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 110,
+            "label": "CVS Health, 10-K 2022"
+          },
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 115,
+            "label": "CVS Health, 10-K 2022"
+          }
+        ],
+        "seconds": 5.5,
+        "warnings": []
+      },
+      "result": {
+        "status": "answer",
+        "answer": "Yes. CVS Health paid a quarterly cash dividend of $0.55 per share during 2022 and states it has paid cash dividends every quarter since becoming a public company, which includes Q2 of FY2022.",
+        "inputs": [
+          {
+            "id": "a",
+            "label": "Quarterly cash dividend in 2022",
+            "value": 0.55,
+            "unit": "USD per share",
+            "source": {
+              "doc": "CVSHEALTH_2022_10K",
+              "page": 92,
+              "label": "CVS Health, 10-K 2022"
+            }
+          }
+        ],
+        "calculations": [],
+        "citations": [
+          {
+            "doc": "CVSHEALTH_2022_10K",
+            "page": 92,
+            "label": "CVS Health, 10-K 2022"
+          }
+        ],
+        "verified": true,
+        "problems": [],
+        "missing": null,
+        "seconds": 40.6,
+        "model_seconds": 35.06,
+        "filings": []
+      },
+      "at": {
+        "plan": 3.0,
+        "pages": 5.8,
+        "result": 40.9
+      }
+    }
+  },
+  {
+    "who": "3M · Q3 2023",
+    "kind": "Not in the filings",
+    "question": "What was 3M's net sales in Q3 of FY2023?",
+    "recorded": {
+      "date": "2026-12-25",
+      "plan": {
+        "companies": [
+          "3M"
+        ],
+        "named_company": "3M",
+        "year": 2023,
+        "quarter": 3
+      },
+      "pages": {
+        "pages": [
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 3,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 4,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 60,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 62,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 9,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 63,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 64,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 54,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 57,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 23,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 61,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 2,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 59,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2023Q2_10Q",
+            "page": 53,
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2022_10K",
+            "page": 48,
+            "label": "3M, 10-K 2022"
+          }
+        ],
+        "seconds": 4.8,
+        "warnings": []
+      },
+      "result": {
+        "status": "abstain",
+        "answer": "The provided pages cover 3M's 10-Q for the quarterly period ended June 30, 2023 (Q2 2023) and the 10-K for fiscal 2022. They do not include net sales for Q3 of FY2023.",
+        "inputs": [],
+        "calculations": [],
+        "citations": [],
+        "verified": true,
+        "problems": [],
+        "missing": null,
+        "seconds": 8.5,
+        "model_seconds": 3.68,
+        "filings": [
+          {
+            "doc": "3M_2023Q2_10Q",
+            "label": "3M, 10-Q 2023 Q2"
+          },
+          {
+            "doc": "3M_2022_10K",
+            "label": "3M, 10-K 2022"
+          },
+          {
+            "doc": "3M_2021_10K",
+            "label": "3M, 10-K 2021"
+          }
+        ]
+      },
+      "at": {
+        "plan": 2.7,
+        "pages": 4.9,
+        "result": 8.6
+      }
+    }
+  }
+]

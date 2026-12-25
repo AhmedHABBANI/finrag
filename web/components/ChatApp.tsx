@@ -7,6 +7,7 @@ import Message, { type Focus } from "@/components/Message";
 import SourcesPanel from "@/components/SourcesPanel";
 import { Mark } from "@/components/Sidebar";
 import type { Mode, Source } from "@/lib/api";
+import { EXAMPLES } from "@/lib/examples";
 import {
   createChat,
   getChats,
@@ -19,30 +20,7 @@ import {
   subscribe,
 } from "@/lib/chats";
 
-// Questions from FinanceBench and from the project's trap set, worded as they were evaluated.
-const EXAMPLES = [
-  {
-    who: "AMD · FY2022",
-    kind: "Ratio",
-    question:
-      "Does AMD have a reasonably healthy liquidity profile based on its quick ratio for FY22? If the quick ratio is not relevant to measure liquidity, please state that and explain why.",
-  },
-  {
-    who: "3M · FY2022",
-    kind: "Several ratios",
-    question: "Is 3M a capital-intensive business based on FY2022 data?",
-  },
-  {
-    who: "CVS Health · Q2 2022",
-    kind: "Yes or no",
-    question: "Has CVS Health paid dividends to common shareholders in Q2 of FY2022?",
-  },
-  {
-    who: "3M · Q3 2023",
-    kind: "Not in the filings",
-    question: "What was 3M's net sales in Q3 of FY2023?",
-  },
-];
+
 
 // A question passed in the address (?q=) is asked once, even if React runs effects twice.
 let lastLinkedQuestion: string | null = null;

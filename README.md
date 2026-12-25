@@ -151,6 +151,8 @@ A chat interface built with Next.js and FastAPI:
 - **No answer, said clearly**: what is missing and the latest filings available. With no company named, finrag
   asks which one instead of guessing, and the same for the period when the answer depends on it.
 - **History** kept in the browser, and an **evaluation page** with the scores and all 21 mistakes.
+- **Example questions** on the home page play back answers recorded from the live system, step by step, so
+  they work even while the server sleeps ([deploy/record_examples.py](deploy/record_examples.py)).
 
 ![Evaluation page: 119 of 150 correct, compared with GPT-4 Turbo, and what each search component adds](Docs/images/evaluation.png)
 

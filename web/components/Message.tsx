@@ -295,7 +295,9 @@ function Answer({
         )}
         <span className="muted">
           {turn.mode === "thorough" ? "Thorough" : "Fast"} ·{" "}
-          {result.model_seconds && result.seconds < result.model_seconds / 2
+          {turn.recorded
+            ? `example recorded from the live system (it took ${Math.round(Math.max(result.seconds, result.model_seconds ?? 0))} s)`
+            : result.model_seconds && result.seconds < result.model_seconds / 2
             ? `from the cache in ${result.seconds} s (writing it took ${Math.round(result.model_seconds)} s)`
             : `${Math.round(result.seconds)} s`}
         </span>

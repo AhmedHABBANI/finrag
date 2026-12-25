@@ -160,4 +160,10 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Visiteur** : la dernière adresse de `X-Forwarded-For`, celle qu'ajoute le relais de Hugging Face. Vérifié sur le Space : une adresse envoyée par le client reste avant celle du relais, et `X-Real-IP` est recopié tel quel (falsifiable). Essai en ligne : la 11ᵉ question de l'heure est refusée, y compris avec un `X-Forwarded-For` inventé.
 - **Limite connue** : un redémarrage du Space remet les compteurs à zéro. Le plafond du jour reste la vraie protection de la clé.
 
+## 2026-12-25 — Exemples enregistrés
+- **But** : le premier clic d'un visiteur sur un exemple ne doit dépendre ni du réveil du serveur (environ 1 min), ni de NVIDIA.
+- **Choix** : les réponses des 4 exemples sont enregistrées en posant les questions au Space (`deploy/record_examples.py`) et livrées avec le site (`web/lib/examples.json`). Le site les rejoue étape par étape (question comprise, pages, réponse) en 8 s environ au lieu de 27 à 61 s, et le pied de la réponse dit « example recorded from the live system » avec la vraie durée. Une question tapée, ou « Try again », passe par le serveur.
+- **Rejeté** : une réponse instantanée (ne montre pas le travail fait) ; livrer les PDF avec le site (ils entreraient dans le dépôt public). La page du PDF s'affiche donc quand le serveur est réveillé.
+- **Constat** : en ligne, « Is 3M a capital-intensive business based on FY2022 data? » a répondu « Yes, moderately » (mesure : « No », jugé juste). Le Space n'a pas le cache des évaluations et les modèles NVIDIA ne sont pas parfaitement reproductibles : l'analyse de la question a changé, la recherche a ramené d'autres pages, et la conclusion a basculé sur les mêmes chiffres. Les mesures décrivent une exécution, pas chaque réponse en ligne. L'exemple est remplacé par Adobe (conversion du flux de trésorerie disponible), dont la réponse en ligne correspond à la référence.
+
 ## Ouvert

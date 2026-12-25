@@ -3,6 +3,7 @@
 // visits another page of the site.
 
 import { ApiRefusal, ask, type Exchange, type Mode, type Plan, type Result, type Source } from "./api";
+import { recordedAnswer, type Recorded } from "./examples";
 
 export type Turn = {
   id: string;
@@ -18,6 +19,8 @@ export type Turn = {
   warnings: string[];
   result: Result | null;
   error: string | null;
+  /** An example question, answered from a recording of the live system. */
+  recorded?: boolean;
 };
 
 export type Conversation = { id: string; title: string; at: number; turns: Turn[] };
@@ -132,6 +135,8 @@ function historyBefore(chatId: string, turnId?: string): Exchange[] {
 /** Asks a question in a conversation. With `replace`, the answer takes the place of that turn. */
 export function send(chatId: string, question: string, mode: Mode, replace?: string): string {
   const history = historyBefore(chatId, replace);
+  // An example asked to open a conversation is played back; "Try again" asks the server.
+  const recording = !replace && history.length === 0 && mode === "thorough" ? recordedAnswer(question) : null;
   const turn: Turn = {
     id: replace ?? newId(),
     question,
@@ -145,6 +150,7 @@ export function send(chatId: string, question: string, mode: Mode, replace?: str
     warnings: [],
     result: null,
     error: null,
+    recorded: !!recording,
   };
   const controller = new AbortController();
   running.set(turn.id, controller);
@@ -162,6 +168,10 @@ export function send(chatId: string, question: string, mode: Mode, replace?: str
   );
 
   const set = (change: Partial<Turn>) => updateTurn(chatId, turn.id, (t) => ({ ...t, ...change }));
+  if (recording) {
+    replay(recording, set, controller.signal, () => running.delete(turn.id));
+    return turn.id;
+  }
   ask(
     question,
     mode,
@@ -196,6 +206,42 @@ export function send(chatId: string, question: string, mode: Mode, replace?: str
     )
     .finally(() => running.delete(turn.id));
   return turn.id;
+}
+
+/**
+ * Plays a recorded answer step by step, as the server would stream it: the question as
+ * understood, the pages found, then the answer. Long steps are shortened (about 8 s in all).
+ */
+function replay(
+  recording: Recorded,
+  set: (change: Partial<Turn>) => void,
+  signal: AbortSignal,
+  done: () => void,
+): void {
+  const plan = Math.min(recording.at.plan, 1.5);
+  const pages = Math.max(plan + 0.8, Math.min(recording.at.pages, 3));
+  const result = Math.max(pages + 3, Math.min(recording.at.result, 8));
+  const timers = [
+    setTimeout(() => set({ plan: recording.plan }), plan * 1000),
+    setTimeout(
+      () =>
+        set({
+          pages: recording.pages.pages,
+          searchSeconds: recording.pages.seconds,
+          warnings: recording.pages.warnings ?? [],
+        }),
+      pages * 1000,
+    ),
+    setTimeout(() => {
+      set({ result: recording.result, status: "done" });
+      done();
+    }, result * 1000),
+  ];
+  signal.addEventListener("abort", () => {
+    timers.forEach(clearTimeout);
+    set({ status: "error", error: "Stopped before the answer was ready." });
+    done();
+  });
 }
 
 export function stop(chat: Conversation): void {
