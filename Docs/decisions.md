@@ -145,5 +145,13 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Mesure complète** (`step6-super-shared`, avec la demande de période) : 119 justes, 17 fausses, 8 abstentions, 6 demandes, contre 119/19/6/6 pour Ultra (`step5-period-shared`) ; test 81/105 contre 82/105. Pièges (`step6-super-traps`) : 60/60 refusés. Écarts question par question : 4 fausses deviennent justes, 3 justes deviennent fausses, 2 passent en abstention. Différence non significative : Super est au moins aussi bon et plus rapide.
 - **Choix** : Super devient le modèle de réponse par défaut ; `FINRAG_ANSWER_MODEL` permet d'en mesurer un autre. Le tableau principal du README reste la mesure v1.0 (Ultra), la mesure Super est donnée à côté. Le mode rapide n'a pas été remesuré.
 
+## 2026-12-25 — Hébergement de la démo
+- **Contrainte** : gratuit, sans carte bancaire. L'API a besoin de 4 à 6 Go de mémoire (modèle de vecteurs de 3 Go, index, vecteurs des pages).
+- **Rejeté** : Render, Koyeb (512 Mo gratuits), Back4app (256 Mo), Railway (essai limité), Oracle Cloud et Google Cloud Run (carte bancaire demandée), Space Docker Hugging Face (réservé aux comptes payants).
+- **Choix** : l'API dans un Space Hugging Face gratuit sur ZeroGPU (Gradio obligatoire, Python 3.12, torch ≤ 2.13), le site sur Vercel (offre Hobby). Les routes FastAPI de finrag sont ajoutées à l'application Gradio (`deploy/space/app.py`) ; `deploy/push_space.py` envoie le code.
+- **Essai** (Space jetable) : la carte graphique n'est prêtée qu'aux appels passant par l'interface Gradio, pas aux routes de l'API. Les vecteurs sont donc calculés sur le processeur du Space : 0,18 s pour 3 requêtes, sans quota de carte graphique.
+- **Données** : index, texte des pages, PDF, liste des rapports et questions publiques dans un dépôt de données Hugging Face privé (`ahmedhabbani/finrag-data`, 1,2 Go, licence CC BY-NC 4.0 rappelée), téléchargé au démarrage avec une clé en lecture seule. Les questions publiques ne servent qu'à la page d'évaluation (réponse attendue des erreurs).
+- **Mesure** : démarrage en environ 50 s (données 17 s, moteur 19 s) ; « 3M capital expenditure FY2018 » répond 1 577 M$ en 20 s, page 60 vérifiée.
+- **Clés** : clé NVIDIA et clé Hugging Face en lecture seule dans les secrets du Space, jamais dans le code.
+
 ## Ouvert
-- Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), échéance.

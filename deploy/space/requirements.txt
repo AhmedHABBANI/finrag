@@ -1,0 +1,8 @@
+# ZeroGPU accepte torch 2.8 à 2.13 ; les vecteurs sont calculés sur le processeur.
+torch==2.13.0
+torchvision==0.28.0
+sentence-transformers[image]==6.3.0
+bm25s==0.3.17
+numpy==2.5.5
+pypdfium2==5.15.2
+httpx==0.29.0
