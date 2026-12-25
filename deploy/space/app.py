@@ -13,6 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
+# Limites d'usage de la démo (finrag/limits.py) ; une variable du Space peut les changer.
+os.environ.setdefault("FINRAG_LIMIT_PER_HOUR", "10")
+os.environ.setdefault("FINRAG_LIMIT_PER_DAY", "200")
+
 for name in ("HF_TOKEN", "NVIDIA_API_KEY"):
     if not os.environ.get(name):
         sys.exit(

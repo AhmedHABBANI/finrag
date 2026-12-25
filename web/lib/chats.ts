@@ -2,7 +2,7 @@
 // Questions run here, outside any component, so an answer keeps coming while the user
 // visits another page of the site.
 
-import { ask, type Exchange, type Mode, type Plan, type Result, type Source } from "./api";
+import { ApiRefusal, ask, type Exchange, type Mode, type Plan, type Result, type Source } from "./api";
 
 export type Turn = {
   id: string;
@@ -189,7 +189,9 @@ export function send(chatId: string, question: string, mode: Mode, replace?: str
         error:
           error.name === "AbortError"
             ? "Stopped before the answer was ready."
-            : `${error.message} Is the API server running? See the README.`,
+            : error instanceof ApiRefusal
+              ? error.message
+              : "The finrag server could not be reached. It may be starting up: try again in a minute.",
       }),
     )
     .finally(() => running.delete(turn.id));

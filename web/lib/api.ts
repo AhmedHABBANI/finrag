@@ -55,6 +55,9 @@ export type StreamEvent =
   | { type: "error"; data: { message: string } };
 
 /** Sends the question and calls `onEvent` for each step as the server streams it. */
+/** Refus expliqué par l'API (limite d'usage, question vide) : le message se suffit à lui-même. */
+export class ApiRefusal extends Error {}
+
 export async function ask(
   question: string,
   mode: Mode,
@@ -69,6 +72,12 @@ export async function ask(
     signal,
   });
   if (!response.ok || !response.body) {
+    // Les refus de l'API (limite d'usage, question vide) expliquent la raison dans « detail ».
+    const detail = await response
+      .json()
+      .then((body) => (typeof body?.detail === "string" ? body.detail : null))
+      .catch(() => null);
+    if (detail) throw new ApiRefusal(detail);
     throw new Error(`The server answered ${response.status}.`);
   }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

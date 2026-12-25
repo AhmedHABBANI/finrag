@@ -154,4 +154,10 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Mesure** : démarrage en environ 50 s (données 17 s, moteur 19 s) ; « 3M capital expenditure FY2018 » répond 1 577 M$ en 20 s, page 60 vérifiée.
 - **Clés** : clé NVIDIA et clé Hugging Face en lecture seule dans les secrets du Space, jamais dans le code.
 
+## 2026-12-25 — Limites d'usage de la démo
+- **But** : une fois le Space public, n'importe qui peut appeler l'API et consommer la clé NVIDIA gratuite.
+- **Choix** (`limits.py`) : fenêtres glissantes en mémoire, 10 questions par heure et par visiteur, 200 par jour au total ; réponse 429 avec la raison et le délai, affichée telle quelle par le site. Désactivées par défaut ; le Space les active (`FINRAG_LIMIT_PER_HOUR`, `FINRAG_LIMIT_PER_DAY`).
+- **Visiteur** : la dernière adresse de `X-Forwarded-For`, celle qu'ajoute le relais de Hugging Face. Vérifié sur le Space : une adresse envoyée par le client reste avant celle du relais, et `X-Real-IP` est recopié tel quel (falsifiable). Essai en ligne : la 11ᵉ question de l'heure est refusée, y compris avec un `X-Forwarded-For` inventé.
+- **Limite connue** : un redémarrage du Space remet les compteurs à zéro. Le plafond du jour reste la vraie protection de la clé.
+
 ## Ouvert

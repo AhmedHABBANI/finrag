@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
@@ -23,6 +23,7 @@ from finrag.catalog import Report
 from finrag.config import ANSWER_MODEL, BENCH, RESULTS
 from finrag.followup import standalone
 from finrag.intent import classify, early_reply
+from finrag.limits import from_env, visitor
 from finrag.period import missing_period
 from finrag.plan import Plan, make_plan
 from finrag.reliable import reliable_answer
@@ -294,8 +295,13 @@ def steps(
         yield event("error", {"message": explain(exc), "detail": str(exc)[:500]})
 
 
+limiter = from_env()
+
+
 @app.post("/api/ask")
-def ask(body: Ask, engine: EngineDep) -> StreamingResponse:
+def ask(body: Ask, request: Request, engine: EngineDep) -> StreamingResponse:
+    if reason := limiter.refusal(visitor(request)):
+        raise HTTPException(status_code=429, detail=reason)
     return StreamingResponse(
         steps(
             body.question.strip(),
