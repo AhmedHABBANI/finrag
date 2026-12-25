@@ -1,20 +1,70 @@
-"""Vecteurs de sens des pages et des questions (API d'embeddings NVIDIA)."""
+"""Vecteurs de sens des pages et des questions.
+
+Par défaut, calculés sur la machine avec les poids publiés par NVIDIA (le service gratuit de
+l'API a cessé fin 2026). L'API reste utilisable avec FINRAG_EMBED=api.
+"""
 
 import hashlib
 import json
+import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
 from finrag.catalog import build_catalog
-from finrag.config import EMBED_DIM, EMBED_MODEL, PAGES, QUERY_CACHE, VECTORS
+from finrag.config import (
+    EMBED_BACKEND,
+    EMBED_DIM,
+    EMBED_LOCAL,
+    EMBED_MODEL,
+    MODELS,
+    PAGES,
+    QUERY_CACHE,
+    VECTORS,
+)
 from finrag.llm import post
 
 BATCH = 48
 
 
+_lock = threading.Lock()
+_model = None
+
+
+def shorten(vectors: np.ndarray) -> np.ndarray:
+    """Garde les EMBED_DIM premières dimensions et renormalise, comme le fait l'API."""
+    vectors = np.asarray(vectors, dtype=np.float32)[:, :EMBED_DIM]
+    return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+
+
+def local_model():
+    """Charge le modèle une fois (environ 7 s ; 3 Go téléchargés dans data/models au premier usage)."""
+    global _model
+    if _model is None:
+        os.environ.setdefault("HF_HOME", str(MODELS))
+        import torch
+        from sentence_transformers import SentenceTransformer
+
+        # En float32, le processeur calcule trois fois plus vite qu'en bfloat16, pour les mêmes vecteurs.
+        _model = SentenceTransformer(
+            EMBED_LOCAL, device="cpu", model_kwargs={"dtype": torch.float32}
+        )
+    return _model
+
+
+def embed_local(texts: list[str], input_type: str) -> np.ndarray:
+    # Un calcul à la fois : en parallèle, les questions se disputeraient les mêmes cœurs.
+    with _lock:
+        model = local_model()
+        encode = model.encode_query if input_type == "query" else model.encode_document
+        return shorten(encode(texts, convert_to_numpy=True))
+
+
 def embed(texts: list[str], input_type: str) -> np.ndarray:
     """`input_type` vaut « passage » ou « query ». Les vecteurs sont normalisés."""
+    if EMBED_BACKEND == "local":
+        return embed_local(texts, input_type)
     data = post(
         "embeddings",
         {
@@ -33,7 +83,10 @@ def embed(texts: list[str], input_type: str) -> np.ndarray:
 
 
 def embed_queries(queries: list[str]) -> np.ndarray:
-    """Comme `embed`, avec cache disque : une évaluation relancée donne le même classement."""
+    """Comme `embed`, avec cache disque : une évaluation relancée donne le même classement.
+
+    La clé ne dépend pas du lieu de calcul : modèle local et API donnent les mêmes vecteurs.
+    """
     key = json.dumps([EMBED_MODEL, EMBED_DIM, queries]).encode()
     cached = QUERY_CACHE / f"{hashlib.sha256(key).hexdigest()}.npy"
     if not cached.exists():

@@ -187,6 +187,11 @@ def explain(exc: Exception) -> str:
             f"The NVIDIA model service is unavailable or overloaded right now ({model}). "
             "This is outside finrag: try again in a few minutes."
         )
+    if model and "HTTP 404" in text:
+        return (
+            f"The NVIDIA model {model} cannot be reached from this account right now "
+            "(“Not Found”). This is outside finrag: the model may be redeployed or withdrawn."
+        )
     return f"{type(exc).__name__}: {text}"
 
 

@@ -101,7 +101,10 @@ was read, not that it was the right number for the question. The checks did not 
 - **No LLM framework.** Plain HTTP calls to an OpenAI-compatible API, so each step stays visible and measurable.
   Every model call is cached on disk, so runs are reproducible and repeated questions cost nothing.
 - **Free models** from NVIDIA's API catalogue: `nemotron-3-ultra` answers, `nemotron-3.5-lightning` plans and
-  reranks, `nemotron-3.5-embed-1b` embeds. Each model is one line in `src/finrag/config.py`.
+  reranks. Each model is one line in `src/finrag/config.py`.
+- **Embeddings computed locally.** When NVIDIA stopped serving `nemotron-3.5-embed-1b` for free, finrag switched
+  to the same model's open weights, run on the CPU: on 153 queries the local vectors match the API's
+  (cosine similarity ≥ 0.9999), so the index and the results stay valid. A question takes about 1.6 s to embed.
 - **Honest evaluation.** FinanceBench's answers and evidence are used only to grade, never in the index or the
   prompts. The model judge was checked against human grades before being trusted.
 
@@ -126,7 +129,8 @@ A chat interface built with Next.js and FastAPI:
 ## Run it
 
 Requirements: [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org) 20+, and a free
-[NVIDIA API key](https://build.nvidia.com) in `.env` (see `.env.example`).
+[NVIDIA API key](https://build.nvidia.com) in `.env` (see `.env.example`). The first search downloads the embedding model
+(3 GB) into `data/models/`.
 
 Copy `data/*.jsonl` and `pdfs/` from the [FinanceBench repository](https://github.com/patronus-ai/financebench)
 into `data/financebench/`, then build the index:
@@ -135,7 +139,7 @@ into `data/financebench/`, then build the index:
 uv sync
 uv run python -m finrag.extract      # text of every PDF page
 uv run python -m finrag.retrieval    # BM25 index
-uv run python -m finrag.embed        # embeddings (about 30 min on the free API)
+uv run python -m finrag.embed        # page embeddings (several hours on a CPU; FINRAG_EMBED=api to use an API)
 ```
 
 Start the app, in two terminals:

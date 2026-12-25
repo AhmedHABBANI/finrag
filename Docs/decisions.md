@@ -108,5 +108,14 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Erreurs restantes** : « How many Big Macs did McDonald's sell in France? » (piège) est classé hors sujet, la réponse reste un refus ; « Can you read 10-Q filings? » reçoit « Which company? ».
 - **Panne** : le 25 décembre, le modèle de réponse `nemotron-3-ultra` renvoie « Not Found » (peut-être retiré du catalogue NVIDIA) et la recherche par le sens est toujours « DEGRADED ». Seules les réponses en cache et les réponses directes fonctionnent.
 
+## 2026-12-25 — Vecteurs de sens calculés sur la machine
+- **Constat** : `nemotron-3.5-embed-1b` n'apparaît plus parmi les modèles « Free Endpoint » du catalogue NVIDIA ; l'API renvoie « DEGRADED » depuis le 19 décembre. Aucun modèle de vecteurs n'y reste gratuit.
+- **Choix** : les poids officiels du même modèle (`nvidia/Nemotron-3.5-Embed-1B-BF16`, Hugging Face, licence OpenMDW), exécutés sur le processeur avec `sentence-transformers` et PyTorch. Les 2 048 dimensions sont réduites aux 1 024 premières puis renormalisées, comme le fait l'API. `FINRAG_EMBED=api` rétablit l'API.
+- **Vérification** : sur les 153 requêtes des 45 questions dev, similarité cosinus entre vecteurs locaux et vecteurs de l'API mis en cache : minimum 0,9997 en bfloat16, 1,0000 en float32. Les 53 901 vecteurs de pages restent valables.
+- **Vitesse** : float32 retenu, 1,6 s par question en médiane (4,2 s au maximum), contre 4,9 s en bfloat16. Chargement du modèle : environ 7 s, une fois.
+- **Recherche** : les 15 premières pages du premier classement sont identiques pour les 45 questions dev ; seules des inversions de rang au-delà de la 12ᵉ place apparaissent, entre pages presque à égalité. Le reclassement par le modèle, sensible à l'ordre reçu, donne alors 88,9 % de bonne page dans les 10 premières au lieu de 84,4 % : du bruit, pas un gain. Les résultats publiés restent ceux des vecteurs de l'API, conservés en cache.
+- **Coût** : PyTorch en dépendance (environ 1 Go) et 3 Go de poids dans `data/models/`, non versionnés. Le projet ne dépend plus d'un service externe pour la recherche.
+- **Modèle de réponse** : `nemotron-3-ultra` est toujours listé « Free Endpoint » mais renvoie « Not Found » pour ce compte. En attente ; le site affiche un message clair.
+
 ## Ouvert
 - Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), échéance.

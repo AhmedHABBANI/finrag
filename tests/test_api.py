@@ -148,3 +148,8 @@ def test_greeting_gets_a_direct_reply_without_search():
     result = events[-1][1]
     assert result["status"] == "chat"
     assert result["answer"].startswith("Hello")
+
+
+def test_missing_model_is_explained():
+    exc = RuntimeError('nvidia/some-model : HTTP 404: {"title":"Not Found"}')
+    assert "cannot be reached" in api.explain(exc)
