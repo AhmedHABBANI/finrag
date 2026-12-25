@@ -28,6 +28,11 @@ all 366 filings (53,901 pages) without being told which one holds the answer.
   that were wrong (Pfizer, "this 10K report") and one that was declined. The table above stays the v1.0
   measure; with the period request: 119 correct, 19 wrong, 6 declined, 6 requests
   ([results/step5-period-shared](results/step5-period-shared/report.json)).
+- **Answer model.** The table was measured with `nemotron-3-ultra`, which NVIDIA stopped serving in December 2026.
+  finrag now answers with `nemotron-3.5-super`. Same run, with the period request: 119 correct, 17 wrong,
+  8 declined, 6 requests; 81 of the 105 untuned questions; all 60 unanswerable questions declined; median
+  31 s per question in evaluation, against 38 s for Ultra
+  ([results/step6-super-shared](results/step6-super-shared/report.json)). Fast mode was not remeasured.
 - **Speed**, one user, median of 8 questions: 58 s in thorough mode, about 11 s in fast mode.
 - **Grading.** finrag's answers are graded by a model (Qwen4 35B), which agreed with FinanceBench's human
   graders on 97.3% of 150 checked cases. The GPT-4 Turbo row uses the human grades published with FinanceBench.
@@ -115,7 +120,7 @@ was read, not that it was the right number for the question. The checks did not 
   A database would add a service and speed up nothing noticeable.
 - **No LLM framework.** Plain HTTP calls to an OpenAI-compatible API, so each step stays visible and measurable.
   Every model call is cached on disk, so runs are reproducible and repeated questions cost nothing.
-- **Free models** from NVIDIA's API catalogue: `nemotron-3-ultra` answers, `nemotron-3.5-lightning` plans and
+- **Free models** from NVIDIA's API catalogue: `nemotron-3.5-super` answers, `nemotron-3.5-lightning` plans and
   reranks. Each model is one line in `src/finrag/config.py`.
 - **Embeddings computed locally.** When NVIDIA stopped serving `nemotron-3.5-embed-1b` for free, finrag switched
   to the same model's open weights, run on the CPU: on 153 queries the local vectors match the API's

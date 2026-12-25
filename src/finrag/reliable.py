@@ -8,7 +8,7 @@ import re
 
 from finrag.calc import evaluate
 from finrag.config import ANSWER_MODEL
-from finrag.llm import chat, parse_json
+from finrag.llm import TruncatedResponse, chat, parse_json
 from finrag.numbers import numbers_in, on_page, unsupported_numbers
 from finrag.plan import Plan
 
@@ -187,7 +187,12 @@ def reliable_answer(
     messages = build_messages(question, pages)
     seconds, tokens, result = 0.0, 0, {}
     for attempt in range(2):
-        reply = chat(model, messages, thinking=thinking)
+        try:
+            reply = chat(model, messages, thinking=thinking)
+        except TruncatedResponse:
+            # Certains modèles raisonnent au-delà de 8 000 jetons : une seule reprise, plus
+            # longue. Les réponses déjà mesurées ne sont pas touchées (elles n'étaient pas coupées).
+            reply = chat(model, messages, max_tokens=16000, thinking=thinking)
         seconds += reply["seconds"]
         tokens += reply["usage"].get("total_tokens", 0)
         data = parse_json(reply["content"])

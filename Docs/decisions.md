@@ -138,5 +138,12 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **FinanceBench** (`step5-period-shared`, rejoué depuis le cache) : 119 justes inchangées, 19 fausses, 6 abstentions, 6 demandes. Trois questions demandent la période : les deux Pfizer fausses et Foot Locker « new CEO » (abstention avant). Pièges (`step5-period-traps`) : 60/60 refusés ; Stranger Things demande la période au lieu de refuser.
 - **Publication** : le tableau du README reste la mesure v1.0 ; la mesure avec demande de période est donnée à côté.
 
+## 2026-12-25 — Super remplace Ultra pour les réponses
+- **Contexte** : `nemotron-3-ultra-550b-a55b` renvoie toujours « Not Found ». `nemotron-3.5-super-vl-120b-a12b` est le seul autre grand modèle gratuit qui répond en temps raisonnable.
+- **Réponses coupées** : Super raisonne parfois au-delà de 8 000 jetons et la réponse était coupée (4 questions dev sur 45). Une seule reprise à 16 000 jetons quand la réponse est coupée (`TruncatedResponse`). Les réponses d'Ultra en cache ne sont pas touchées : aucune n'était coupée.
+- **Mesure dev** (`step6-super-dev-v2`) : 38 justes, 5 fausses, 1 abstention, 1 demande, contre 37/6/1/1 pour Ultra ; temps médian 30 s contre 38 s.
+- **Mesure complète** (`step6-super-shared`, avec la demande de période) : 119 justes, 17 fausses, 8 abstentions, 6 demandes, contre 119/19/6/6 pour Ultra (`step5-period-shared`) ; test 81/105 contre 82/105. Pièges (`step6-super-traps`) : 60/60 refusés. Écarts question par question : 4 fausses deviennent justes, 3 justes deviennent fausses, 2 passent en abstention. Différence non significative : Super est au moins aussi bon et plus rapide.
+- **Choix** : Super devient le modèle de réponse par défaut ; `FINRAG_ANSWER_MODEL` permet d'en mesurer un autre. Le tableau principal du README reste la mesure v1.0 (Ultra), la mesure Super est donnée à côté. Le mode rapide n'a pas été remesuré.
+
 ## Ouvert
 - Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), échéance.

@@ -54,11 +54,15 @@ def post(path: str, body: dict, check=None, attempts: int = 5) -> dict:
     raise RuntimeError(f"{body['model']} : {error}")
 
 
+class TruncatedResponse(RuntimeError):
+    """La réponse a atteint max_tokens : le modèle a raisonné trop longtemps."""
+
+
 def _check_complete(data: dict) -> None:
     choice = data["choices"][0]
     if choice["finish_reason"] == "length":
         # À température 0, redemander donnerait presque toujours la même coupure.
-        raise RuntimeError(f"{data.get('model')} : réponse coupée par max_tokens")
+        raise TruncatedResponse(f"{data.get('model')} : réponse coupée par max_tokens")
     if not choice["message"].get("content") or choice["finish_reason"] != "stop":
         raise IncompleteResponse(choice["finish_reason"])
 

@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-25T14:38:09+00:00",
+  "dataset": "financebench",
+  "answerer": "reliable",
+  "variant": "rerank",
+  "setting": "shared",
+  "split": "dev",
+  "k": 15,
+  "questions": 45,
+  "rerank_failures": 0,
+  "answer_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "judge_model": "qwen/qwen4-35b-a3b",
+  "retrieval": {
+    "doc@1": 0.778,
+    "page@1": 0.511,
+    "all_pages@1": 0.378,
+    "doc@5": 0.956,
+    "page@5": 0.756,
+    "all_pages@5": 0.689,
+    "doc@10": 0.956,
+    "page@10": 0.844,
+    "all_pages@10": 0.822,
+    "doc@20": 1.0,
+    "page@20": 0.956,
+    "all_pages@20": 0.911,
+    "doc@50": 1.0,
+    "page@50": 0.978,
+    "all_pages@50": 0.956
+  },
+  "answers": {
+    "all": {
+      "n": 45,
+      "correct": 38,
+      "incorrect": 5,
+      "abstain": 1,
+      "clarify": 1,
+      "chat": 0,
+      "error": 0
+    },
+    "accuracy": 0.844,
+    "accuracy_when_answered": 0.884,
+    "citation_hit": 0.744,
+    "citations_valid": 1.0,
+    "by_type": {
+      "domain-relevant": {
+        "n": 13,
+        "correct": 10,
+        "incorrect": 3,
+        "abstain": 0,
+        "clarify": 0,
+        "chat": 0,
+        "error": 0
+      },
+      "metrics-generated": {
+        "n": 14,
+        "correct": 14,
+        "incorrect": 0,
+        "abstain": 0,
+        "clarify": 0,
+        "chat": 0,
+        "error": 0
+      },
+      "novel-generated": {
+        "n": 18,
+        "correct": 14,
+        "incorrect": 2,
+        "abstain": 1,
+        "clarify": 1,
+        "chat": 0,
+        "error": 0
+      }
+    },
+    "by_split": {
+      "dev": {
+        "n": 45,
+        "correct": 38,
+        "incorrect": 5,
+        "abstain": 1,
+        "clarify": 1,
+        "chat": 0,
+        "error": 0
+      },
+      "test": {
+        "n": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "abstain": 0,
+        "clarify": 0,
+        "chat": 0,
+        "error": 0
+      }
+    },
+    "by_evidence_retrieved": {
+      "True": {
+        "n": 40,
+        "correct": 34,
+        "incorrect": 4,
+        "abstain": 1,
+        "clarify": 1,
+        "chat": 0,
+        "error": 0
+      },
+      "False": {
+        "n": 5,
+        "correct": 4,
+        "incorrect": 1,
+        "abstain": 0,
+        "clarify": 0,
+        "chat": 0,
+        "error": 0
+      }
+    },
+    "by_verified": {
+      "True": {
+        "n": 45,
+        "correct": 38,
+        "incorrect": 5,
+        "abstain": 1,
+        "clarify": 1,
+        "chat": 0,
+        "error": 0
+      },
+      "False": {
+        "n": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "abstain": 0,
+        "clarify": 0,
+        "chat": 0,
+        "error": 0
+      }
+    },
+    "parse_errors": 0,
+    "median_seconds": 29.91,
+    "median_tokens": 16411
+  }
+}

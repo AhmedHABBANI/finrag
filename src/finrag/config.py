@@ -18,7 +18,10 @@ PERIODS = ROOT / "eval" / "periods.jsonl"
 RESULTS = ROOT / "results"
 
 API_URL = "https://integrate.api.nvidia.com/v1"
-ANSWER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+# Super depuis la panne d'Ultra (voir Docs/decisions.md) ; FINRAG_ANSWER_MODEL en mesure un autre.
+ANSWER_MODEL = os.environ.get(
+    "FINRAG_ANSWER_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b"
+)
 JUDGE_MODEL = "qwen/qwen4-35b-a3b"  # autre famille que le modèle qui répond
 EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"
 EMBED_DIM = 1024
