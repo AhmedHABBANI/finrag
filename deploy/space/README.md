@@ -21,3 +21,6 @@ The routes live under `/api/` (`/api/ask`, `/api/pdf/{doc}`, `/api/companies`, `
 `/api/health`) and are called by the web app. Filings and questions come from
 [FinanceBench](https://github.com/patronus-ai/financebench) (CC BY-NC 4.0); questions are answered by free
 NVIDIA models.
+
+- Web app: [finrag-nine.vercel.app](https://finrag-nine.vercel.app)
+- Source code, evaluation and design notes: [github.com/AhmedHABBANI/finrag](https://github.com/AhmedHABBANI/finrag)

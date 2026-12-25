@@ -5,8 +5,11 @@
 model, marks every figure it uses on the filing page it comes from, and says so when the filings don't
 hold the answer.
 
-**Live demo: [finrag-nine.vercel.app](https://finrag-nine.vercel.app)**. It runs on free hosting: after a quiet
-period the server takes about a minute to wake up, and each visitor can ask 10 questions per hour.
+**Live demo: [finrag-nine.vercel.app](https://finrag-nine.vercel.app)** · **Code:
+[github.com/AhmedHABBANI/finrag](https://github.com/AhmedHABBANI/finrag)**
+
+The demo runs on free hosting: after a quiet period the server takes about a minute to wake up, and each visitor
+can ask 10 questions per hour.
 
 ![finrag answering a liquidity question: the quick ratio is computed line by line, and each figure is marked on AMD's balance sheet](Docs/images/answer.png)
 
