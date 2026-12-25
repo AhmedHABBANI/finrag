@@ -5,6 +5,9 @@
 model, marks every figure it uses on the filing page it comes from, and says so when the filings don't
 hold the answer.
 
+**Live demo: [finrag-nine.vercel.app](https://finrag-nine.vercel.app)**. It runs on free hosting: after a quiet
+period the server takes about a minute to wake up, and each visitor can ask 10 questions per hour.
+
 ![finrag answering a liquidity question: the quick ratio is computed line by line, and each figure is marked on AMD's balance sheet](Docs/images/answer.png)
 
 ## Results
@@ -148,6 +151,22 @@ A chat interface built with Next.js and FastAPI:
 
 ![Evaluation page: 119 of 150 correct, compared with GPT-4 Turbo, and what each search component adds](Docs/images/evaluation.png)
 
+## Hosting
+
+Free, with no paid plan:
+
+- **Web app** on Vercel (Hobby plan).
+- **API** in a Hugging Face Space. The free plan only runs Gradio apps (on ZeroGPU hardware), so finrag's FastAPI
+  routes are added to a minimal Gradio app ([deploy/space/app.py](deploy/space/app.py)). The GPU is only lent to
+  Gradio calls, so query embeddings run on the Space's CPU: about 0.2 s per question.
+- **Data** (index, page text, filings) in a private Hugging Face dataset, downloaded when the Space starts. A cold
+  start takes about 50 s: 17 s for the 1.2 GB of data, 19 s to load the index and the embedding model.
+- **Keys** stay in the Space's secrets: the NVIDIA key, and a read-only Hugging Face key limited to the dataset.
+- **Usage limits** protect the free NVIDIA key: 10 questions per hour per visitor and 200 per day overall
+  ([src/finrag/limits.py](src/finrag/limits.py)). Off when running locally.
+
+`uv run python deploy/push_space.py` sends a new version of the API code to the Space.
+
 ## Run it
 
 Requirements: [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org) 20+, and a free
@@ -185,6 +204,7 @@ bash checks/check.sh                                        # lint, tests, web t
 src/finrag/    extraction, search (plan, retrieval, embed, search, rerank), answers (reliable, calc,
                numbers), evaluation (evaluate, judge, judge_check) and the API
 web/           Next.js app
+deploy/        the Hugging Face Space that hosts the API, and the script that updates it
 eval/          the 60 unanswerable questions
 results/       every recorded run: report.json and answers.jsonl
 tests/         unit and API tests
@@ -199,5 +219,5 @@ Docs/          specification, decisions log, error analysis
 
 ## Data
 
-FinanceBench (Patronus AI) is licensed CC BY-NC 4.0 and is not redistributed here. The filings are public
-SEC documents.
+FinanceBench (Patronus AI) is licensed CC BY-NC 4.0 and is not redistributed in this repository. The live demo
+shows the filings with credit to FinanceBench, for non-commercial use. The filings are public SEC documents.

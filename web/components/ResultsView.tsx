@@ -48,7 +48,7 @@ export default function ResultsView() {
       .then(setData)
       .catch((e: Error) => {
         if (e.name !== "AbortError")
-          setError(`${e.message} The API server may not be running (see the README).`);
+          setError("The results could not be loaded. The server may be waking up: try again in a minute.");
       });
     return () => controller.abort();
   }, []);
@@ -114,6 +114,10 @@ export default function ResultsView() {
             graders on {Math.round(data.judge_agreement * 1000) / 10}% of {data.judge_sample}{" "}
             checked cases. GPT-4 Turbo was graded by people, in 2023: newer models explain part
             of the gap. Answers by {data.model}, run of {date}.
+            {data.live &&
+              ` The site now answers with ${data.live.model}, since NVIDIA stopped serving the
+              first model: on the same 150 questions it got ${data.live.correct} right and
+              ${data.live.incorrect} wrong.`}
           </p>
         </div>
       </section>

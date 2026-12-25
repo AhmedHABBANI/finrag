@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Inter, Newsreader } from "next/font/google";
+import ServerStatus from "@/components/ServerStatus";
 import Sidebar from "@/components/Sidebar";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <div className="main">{children}</div>
         </div>
+        <ServerStatus />
       </body>
     </html>
   );

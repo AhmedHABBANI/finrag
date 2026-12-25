@@ -408,7 +408,19 @@ def results_summary() -> dict:
         "test_split": thorough["answers"]["by_split"]["test"],
         "traps": report("step3-reliable-traps")["answers"]["all"],
         "mistakes": mistakes,
+        "live": live_run(thorough["answer_model"]),
     }
+
+
+# Mesure complète du modèle qui répond aujourd'hui, quand ce n'est plus celui de la v1.0.
+LIVE_RUNS = {"nvidia/nemotron-3.5-super-vl-120b-a12b": "step6-super-shared"}
+
+
+def live_run(measured_model: str) -> dict | None:
+    if ANSWER_MODEL == measured_model or ANSWER_MODEL not in LIVE_RUNS:
+        return None
+    run = report(LIVE_RUNS[ANSWER_MODEL])
+    return {"model": ANSWER_MODEL, **run["answers"]["all"]}
 
 
 @app.get("/api/results")

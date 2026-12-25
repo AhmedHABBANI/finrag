@@ -123,6 +123,8 @@ export type Results = {
   test_split: Outcomes;
   traps: { n: number; refused: number; answered: number };
   mistakes: { question: string; company: string; answer: string; expected: string }[];
+  // Set when the site answers with another model than the measure above.
+  live: (Outcomes & { model: string }) | null;
 };
 
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {

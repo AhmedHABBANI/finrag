@@ -198,3 +198,12 @@ def test_missing_period_offers_the_filings():
         "AMD_2022_10K",
         "AMD_2021_10K",
     ]
+
+
+def test_results_name_the_model_the_site_answers_with(monkeypatch):
+    monkeypatch.setattr(api, "ANSWER_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
+    live = api.live_run("nvidia/nemotron-3-ultra-550b-a55b")
+    assert live["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    assert (live["n"], live["correct"], live["incorrect"]) == (150, 119, 17)
+    # Pas de seconde ligne quand le site répond avec le modèle mesuré.
+    assert api.live_run("nvidia/nemotron-3.5-super-vl-120b-a12b") is None

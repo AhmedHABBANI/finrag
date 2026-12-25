@@ -58,7 +58,10 @@ function Companies({ onClose }: { onClose: () => void }) {
           <h2 id="companies-title">Companies covered</h2>
           {list && (
             <p className="muted">
-              {filings} filings from {list.length} US companies, from the FinanceBench dataset.
+              {filings} filings from {list.length} US companies, from the{" "}
+              <a href="https://github.com/patronus-ai/financebench">FinanceBench</a> dataset
+              (Patronus AI,{" "}
+              <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).
             </p>
           )}
         </div>
@@ -66,7 +69,7 @@ function Companies({ onClose }: { onClose: () => void }) {
           <Icon d={CLOSE} />
         </button>
       </div>
-      {error && <p>The list could not be loaded. Is the API server running?</p>}
+      {error && <p>The list could not be loaded. The server may be waking up: try again in a minute.</p>}
       {!list && !error && <p className="muted">Loading…</p>}
       {list && (
         <ul className="companies">

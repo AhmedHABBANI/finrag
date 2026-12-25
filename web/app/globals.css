@@ -290,6 +290,25 @@ ol {
   background: var(--ox);
   animation: pulse 1.4s ease-in-out infinite;
 }
+.server-status {
+  position: fixed;
+  top: 14px;
+  /* Centered on the conversation, beside the 268px sidebar. */
+  left: calc(50% + 134px);
+  z-index: 50;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 268px - 32px);
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.08);
+  font-size: 14px;
+}
 @keyframes pulse {
   50% {
     opacity: 0.3;
@@ -1429,6 +1448,12 @@ ol {
 
 /* Phones and small tablets: the history becomes a drawer */
 @media (max-width: 899px) {
+  .server-status {
+    top: 68px; /* below the mobile bar and its menu button */
+    left: 50%;
+    max-width: calc(100vw - 32px);
+    border-radius: 14px;
+  }
   .app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);

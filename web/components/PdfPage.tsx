@@ -161,7 +161,7 @@ export default function PdfPage({
       </div>
       {state === "loading" && <p className="pdf__status">Loading page {page}…</p>}
       {state === "error" && (
-        <p className="pdf__status">This page could not be loaded. Is the API server running?</p>
+        <p className="pdf__status">This page could not be loaded. The server may be waking up: try again in a minute.</p>
       )}
     </div>
   );
