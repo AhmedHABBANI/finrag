@@ -81,9 +81,14 @@ def test_idle_visitors_are_forgotten():
 
 def test_ask_answers_429_with_the_reason_when_over_the_limit(monkeypatch):
     monkeypatch.setattr(api, "limiter", Limiter(per_hour=0, per_day=None))
-    client = TestClient(api.app)
-    response = client.post(
-        "/api/ask", json={"question": "What was AMD's revenue in 2022?"}
-    )
+    # Le refus arrive avant toute recherche : un moteur vide suffit, sans charger l'index.
+    api.app.dependency_overrides[api.get_engine] = lambda: None
+    try:
+        client = TestClient(api.app)
+        response = client.post(
+            "/api/ask", json={"question": "What was AMD's revenue in 2022?"}
+        )
+    finally:
+        api.app.dependency_overrides.clear()
     assert response.status_code == 429
     assert "limit for this free demo" in response.json()["detail"]

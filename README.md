@@ -1,5 +1,7 @@
 # finrag
 
+[![Check](https://github.com/AhmedHABBANI/finrag/actions/workflows/check.yml/badge.svg)](https://github.com/AhmedHABBANI/finrag/actions/workflows/check.yml)
+
 **Ask questions about company filings and get answers you can check.** finrag searches 366 SEC filings
 (10-K, 10-Q, 8-K, earnings releases) from 41 US companies, computes ratios in code rather than in the
 model, marks every figure it uses on the filing page it comes from, and says so when the filings don't

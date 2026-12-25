@@ -166,4 +166,9 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Rejeté** : une réponse instantanée (ne montre pas le travail fait) ; livrer les PDF avec le site (ils entreraient dans le dépôt public). La page du PDF s'affiche donc quand le serveur est réveillé.
 - **Constat** : en ligne, « Is 3M a capital-intensive business based on FY2022 data? » a répondu « Yes, moderately » (mesure : « No », jugé juste). Le Space n'a pas le cache des évaluations et les modèles NVIDIA ne sont pas parfaitement reproductibles : l'analyse de la question a changé, la recherche a ramené d'autres pages, et la conclusion a basculé sur les mêmes chiffres. Les mesures décrivent une exécution, pas chaque réponse en ligne. L'exemple est remplacé par Adobe (conversion du flux de trésorerie disponible), dont la réponse en ligne correspond à la référence.
 
+## 2026-12-26 — Contrôles automatiques sur GitHub
+- **Choix** : GitHub Actions lance `checks/check.sh` (lint, format, tests, types du site) à chaque push sur `main` et à chaque pull request ; badge dans le README.
+- **Sans données** : les tests tournent sans `data/`, absent du dépôt. Deux tests de l'API chargeaient le vrai index sans en avoir besoin ; ils utilisent maintenant le faux moteur (et passent en 1 s au lieu de 5 en local).
+- **PyTorch** : sur Linux, la version pour processeur publiée par PyTorch (`torch 2.16.0+cpu`), au lieu de celle de PyPI qui tire 15 paquets NVIDIA pour cartes graphiques (plusieurs Go inutiles). Windows et macOS gardent PyPI ; l'environnement local ne change pas.
+
 ## Ouvert

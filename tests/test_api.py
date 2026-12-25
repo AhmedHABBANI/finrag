@@ -147,8 +147,13 @@ def test_pdf_rejects_unknown_documents():
 
 
 def test_empty_question_is_rejected():
-    client = TestClient(api.app)
-    assert client.post("/api/ask", json={"question": " "}).status_code == 422
+    # Le faux moteur évite de charger l'index : le refus vient de la validation de la question.
+    api.app.dependency_overrides[api.get_engine] = lambda: FakeEngine()
+    try:
+        client = TestClient(api.app)
+        assert client.post("/api/ask", json={"question": " "}).status_code == 422
+    finally:
+        api.app.dependency_overrides.clear()
 
 
 def test_provider_outage_is_explained():
