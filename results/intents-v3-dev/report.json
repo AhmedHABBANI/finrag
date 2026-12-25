@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-25T11:47:06+00:00",
+  "dataset": "intents",
+  "split": "dev",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "by_source": {
+    "intents": {
+      "n": 28,
+      "correct": 25
+    },
+    "financebench": {
+      "n": 45,
+      "correct": 45
+    },
+    "traps": {
+      "n": 21,
+      "correct": 20
+    }
+  },
+  "by_expected": {
+    "filing_question": {
+      "n": 74,
+      "correct": 73
+    },
+    "greeting": {
+      "n": 5,
+      "correct": 5
+    },
+    "thanks": {
+      "n": 4,
+      "correct": 3
+    },
+    "about": {
+      "n": 5,
+      "correct": 3
+    },
+    "off_topic": {
+      "n": 6,
+      "correct": 6
+    }
+  },
+  "confusion": {
+    "thanks -> greeting": 1,
+    "about -> filing_question": 2,
+    "filing_question -> off_topic": 1
+  }
+}

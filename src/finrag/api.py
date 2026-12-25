@@ -9,6 +9,7 @@ import threading
 import time
 from collections import Counter
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from typing import Annotated, Literal
 
@@ -20,8 +21,9 @@ from pydantic import BaseModel, Field
 from finrag.bench import load_questions
 from finrag.catalog import Report
 from finrag.config import ANSWER_MODEL, BENCH, RESULTS
+from finrag.intent import classify, early_reply
 from finrag.plan import Plan, make_plan
-from finrag.reliable import missing_detail, reliable_answer
+from finrag.reliable import reliable_answer
 from finrag.search import Searcher
 
 K = 15  # pages données au modèle, comme dans l'évaluation
@@ -58,6 +60,9 @@ class Engine:
 
     def plan(self, question: str) -> Plan:
         return make_plan(question, self.companies)
+
+    def intent(self, question: str) -> str:
+        return classify(question)
 
     def search(self, question: str) -> tuple[list[dict], list[str]]:
         """Pages trouvées, et les étapes de recherche qui ont échoué sans bloquer la réponse."""
@@ -148,7 +153,9 @@ def result_view(raw: dict, catalog: dict[str, Report]) -> dict:
         for c in raw.get("calculations", [])
     ]
     return {
-        "status": "clarify"
+        "status": "chat"
+        if raw.get("chat")
+        else "clarify"
         if raw.get("clarify")
         else "abstain"
         if raw.get("abstain")
@@ -190,7 +197,11 @@ def steps(question: str, mode: str, engine: Engine) -> Iterator[str]:
         return round(time.perf_counter() - start, 1)
 
     try:
-        plan = engine.plan(question)
+        # Le type de message et l'analyse de la question sont demandés en même temps.
+        with ThreadPoolExecutor(2) as pool:
+            intent = pool.submit(engine.intent, question)
+            plan = engine.plan(question)
+            intent = intent.result()
         yield event(
             "plan",
             {
@@ -200,7 +211,7 @@ def steps(question: str, mode: str, engine: Engine) -> Iterator[str]:
                 "quarter": plan.quarter,
             },
         )
-        early = missing_detail(plan)
+        early = early_reply(intent, plan, engine.companies)
         if early:
             result = result_view(early, engine.catalog)
             yield event("result", result | {"seconds": elapsed(), "filings": []})

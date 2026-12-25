@@ -3,7 +3,7 @@
 import hashlib
 import json
 
-from finrag.config import BENCH, TRAPS
+from finrag.config import BENCH, INTENTS, TRAPS
 
 
 def split_of(company: str) -> str:
@@ -39,4 +39,10 @@ def load_questions() -> list[dict]:
 def load_traps() -> list[dict]:
     """Questions écrites pour ce projet, dont la réponse est absente des documents."""
     with TRAPS.open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
+def load_intents() -> list[dict]:
+    """Messages écrits pour ce projet, avec l'intention attendue (eval/intents.jsonl)."""
+    with INTENTS.open(encoding="utf-8") as f:
         return [json.loads(line) for line in f]

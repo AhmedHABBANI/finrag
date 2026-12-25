@@ -420,6 +420,7 @@ export default function Message({
         </button>
       </div>
     );
+  else if (result?.status === "chat") body = <p className="answer">{result.answer}</p>;
   else if (result?.status === "clarify") body = <Clarify disabled={busy} onPick={onClarify} />;
   else if (result?.status === "abstain") body = <NoAnswer result={result} plan={plan} />;
   else if (result)
@@ -442,7 +443,7 @@ export default function Message({
               ))}
             </div>
           )}
-          {result?.status !== "clarify" && (
+          {result?.status !== "clarify" && result?.status !== "chat" && (
             <Steps
               turn={turn}
               focus={focus?.turn === turn.id ? focus.source : null}

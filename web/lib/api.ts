@@ -30,7 +30,7 @@ export type Plan = {
 };
 
 export type Result = {
-  status: "answer" | "abstain" | "clarify";
+  status: "answer" | "abstain" | "clarify" | "chat";
   answer: string;
   inputs: Input[];
   calculations: Calculation[];

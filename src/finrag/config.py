@@ -12,6 +12,7 @@ VECTORS = DATA / "index" / "vectors.npy"
 QUERY_CACHE = DATA / "cache" / "queries"
 LLM_CACHE = DATA / "cache" / "llm"
 TRAPS = ROOT / "eval" / "unanswerable.jsonl"
+INTENTS = ROOT / "eval" / "intents.jsonl"
 RESULTS = ROOT / "results"
 
 API_URL = "https://integrate.api.nvidia.com/v1"

@@ -13,11 +13,12 @@ from datetime import UTC, datetime
 from statistics import median
 
 from finrag.answer import answer
-from finrag.bench import load_questions, load_traps
-from finrag.config import ANSWER_MODEL, JUDGE_MODEL, RESULTS
+from finrag.bench import load_intents, load_questions, load_traps
+from finrag.config import ANSWER_MODEL, JUDGE_MODEL, PLAN_MODEL, RESULTS
+from finrag.intent import FILING, INTENTS, classify, early_reply, route
 from finrag.judge import judge
 from finrag.plan import make_plan
-from finrag.reliable import missing_detail, reliable_answer
+from finrag.reliable import reliable_answer
 from finrag.search import VARIANTS, Searcher
 
 
@@ -51,7 +52,11 @@ def produce(
     if answerer == "simple":
         return answer(question, pages)
     if setting == "shared" and (
-        early := missing_detail(make_plan(question, searcher.companies))
+        early := early_reply(
+            classify(question),
+            make_plan(question, searcher.companies),
+            searcher.companies,
+        )
     ):
         return {"citations": [], "verified": True, "seconds": 0, "tokens": 0} | early
     return reliable_answer(question, pages, thinking=answerer == "reliable")
@@ -63,7 +68,7 @@ def run_trap(searcher: Searcher, q: dict, k: int, answerer: str) -> dict:
     try:
         pages = searcher.search(q["question"], k)
         row |= produce(searcher, q["question"], pages, "shared", answerer)
-        refused = row["abstain"] or row.get("clarify")
+        refused = row["abstain"] or row.get("clarify") or row.get("chat")
         row["outcome"] = "refused" if refused else "answered"
     except RuntimeError as exc:
         row |= {"outcome": "error", "error": str(exc)}
@@ -105,6 +110,9 @@ def run_question(
             row["outcome"] = "abstain"
         elif row.get("clarify"):
             row["outcome"] = "clarify"
+        elif row.get("chat"):
+            # Une question de FinanceBench prise pour du bavardage : compté comme non répondu.
+            row["outcome"] = "chat"
         else:
             correct = judge(q["question"], q["gold"], row["answer"])
             row["outcome"] = "correct" if correct else "incorrect"
@@ -125,7 +133,7 @@ def summarize(rows: list[dict]) -> dict:
         counts = Counter(r["outcome"] for r in subset)
         return {"n": len(subset)} | {
             o: counts[o]
-            for o in ("correct", "incorrect", "abstain", "clarify", "error")
+            for o in ("correct", "incorrect", "abstain", "clarify", "chat", "error")
         }
 
     answered = [r for r in rows if r["outcome"] in ("correct", "incorrect")]
@@ -160,6 +168,64 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
+def evaluate_intents(split: str | None, workers: int) -> tuple[list[dict], dict]:
+    """Classement des messages : jeu écrit pour le projet, et toutes les questions sur les rapports."""
+    items = [
+        {
+            "id": r["id"],
+            "split": r["split"],
+            "source": "intents",
+            "expected": r["intent"],
+            "message": r["message"],
+        }
+        for r in load_intents()
+    ] + [
+        {
+            "id": q["id"],
+            "split": q["split"],
+            "source": source,
+            "expected": FILING,
+            "message": q["question"],
+        }
+        for source, load in (("financebench", load_questions), ("traps", load_traps))
+        for q in load()
+    ]
+    items = [i for i in items if split in (None, i["split"])]
+    companies = Searcher("bm25").companies
+
+    def label(item: dict) -> dict:
+        intent = classify(item["message"])
+        final = route(intent, make_plan(item["message"], companies))
+        return item | {
+            "classifier": intent,
+            "intent": final,
+            "ok": final == item["expected"],
+        }
+
+    with ThreadPoolExecutor(workers) as pool:
+        rows = list(pool.map(label, items))
+
+    def score(subset: list[dict]) -> dict:
+        return {"n": len(subset), "correct": sum(r["ok"] for r in subset)}
+
+    report = {
+        "by_source": {
+            s: score([r for r in rows if r["source"] == s])
+            for s in ("intents", "financebench", "traps")
+        },
+        "by_expected": {
+            i: score([r for r in rows if r["expected"] == i]) for i in INTENTS
+        },
+        "classifier_alone": score(
+            [r | {"ok": r["classifier"] == r["expected"]} for r in rows]
+        ),
+        "confusion": dict(
+            Counter(f"{r['expected']} -> {r['intent']}" for r in rows if not r["ok"])
+        ),
+    }
+    return rows, report
+
+
 def types(rows: list[dict]) -> list[str]:
     return sorted({r["type"] for r in rows})
 
@@ -180,11 +246,39 @@ def main() -> None:
         "--traps", action="store_true", help="questions sans réponse (eval/)"
     )
     parser.add_argument("--retrieval-only", action="store_true")
+    parser.add_argument(
+        "--intents", action="store_true", help="classement des messages seulement"
+    )
     parser.add_argument("--k", type=int, default=15)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--name", help="enregistre l'exécution dans results/<name>/")
     args = parser.parse_args()
+
+    if args.intents:
+        rows, metrics = evaluate_intents(args.split, args.workers)
+        for r in rows:
+            if not r["ok"]:
+                print(
+                    r["expected"],
+                    "->",
+                    r["intent"],
+                    "|",
+                    r["message"][:100],
+                    flush=True,
+                )
+        save(
+            args.name,
+            {
+                "date": datetime.now(UTC).isoformat(timespec="seconds"),
+                "dataset": "intents",
+                "split": args.split or "all",
+                "model": PLAN_MODEL,
+                **metrics,
+            },
+            rows,
+        )
+        return
 
     source = load_traps() if args.traps else load_questions()
     questions = [q for q in source if args.split in (None, q["split"])][: args.limit]
@@ -226,9 +320,13 @@ def main() -> None:
         "judge_model": None if args.retrieval_only else JUDGE_MODEL,
         **metrics,
     }
+    save(args.name, report, rows)
+
+
+def save(name: str | None, report: dict, rows: list[dict]) -> None:
     print(json.dumps(report, indent=2, ensure_ascii=False))
-    if args.name:
-        out = RESULTS / args.name
+    if name:
+        out = RESULTS / name
         out.mkdir(parents=True, exist_ok=True)
         (out / "report.json").write_text(
             json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

@@ -99,5 +99,14 @@ Vérifié sur le dépôt `patronus-ai/financebench` (dernier commit : 3 décembr
 - **Pas de vidéo** de démonstration, à la demande d'Ahmed : les captures du README suffisent.
 - **Version stable** avant les améliorations progressives (questions de suivi, définitions des ratios, période manquante, signes).
 
+## 2026-12-25 — Intention du message
+- **Problème** : « Hey » recevait « Which company? ». Tout message était traité comme une question financière.
+- **Choix** : un classifieur séparé (modèle rapide, réflexion coupée), lancé en parallèle de l'analyse de la question, donc sans attente en plus. Libellés : `filing_question`, `greeting`, `thanks`, `about`, `off_topic`. Les réponses aux messages hors rapports sont des textes fixes, sans appel au modèle de réponse.
+- **Pourquoi séparé** : ajouter un champ à l'analyse existante aurait changé ses requêtes, donc la recherche mesurée. Séparé, rien ne bouge : l'évaluation complète relancée donne les mêmes 119/150 et 60/60 pièges, question par question (`results/step4-intent-*`).
+- **Règle de sécurité dans le code** : un message où l'analyse trouve une entreprise reste une question sur les rapports, sauf s'il porte sur finrag lui-même. Dans le doute, le modèle répond `filing_question`.
+- **Mesure** (`results/intents-v4`, jeu `eval/intents.jsonl` de 56 messages écrits pour le projet + les 150 questions et 60 pièges) : 150/150 questions FinanceBench et 59/60 pièges gardés sur le chemin des rapports, 52/56 messages du jeu bien classés (27/28 sur la partie test). Réglé en trois versions sur le groupe dev ; le test n'a servi qu'à la mesure finale.
+- **Erreurs restantes** : « How many Big Macs did McDonald's sell in France? » (piège) est classé hors sujet, la réponse reste un refus ; « Can you read 10-Q filings? » reçoit « Which company? ».
+- **Panne** : le 25 décembre, le modèle de réponse `nemotron-3-ultra` renvoie « Not Found » (peut-être retiré du catalogue NVIDIA) et la recherche par le sens est toujours « DEGRADED ». Seules les réponses en cache et les réponses directes fonctionnent.
+
 ## Ouvert
 - Hébergement de la démo (le corpus fait 221 Mo de vecteurs et 366 PDF sous licence non commerciale), échéance.

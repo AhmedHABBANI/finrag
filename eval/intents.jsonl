@@ -1,0 +1,56 @@
+{"id": "greeting_01", "split": "dev", "intent": "greeting", "message": "Hey"}
+{"id": "greeting_02", "split": "test", "intent": "greeting", "message": "hi"}
+{"id": "greeting_03", "split": "dev", "intent": "greeting", "message": "Hello there!"}
+{"id": "greeting_04", "split": "test", "intent": "greeting", "message": "Good morning"}
+{"id": "greeting_05", "split": "dev", "intent": "greeting", "message": "How are you?"}
+{"id": "greeting_06", "split": "test", "intent": "greeting", "message": "yo"}
+{"id": "greeting_07", "split": "dev", "intent": "greeting", "message": "Bonjour"}
+{"id": "greeting_08", "split": "test", "intent": "greeting", "message": "Hi, who am I talking to?"}
+{"id": "greeting_09", "split": "dev", "intent": "greeting", "message": "Salut, ça va ?"}
+{"id": "greeting_10", "split": "test", "intent": "greeting", "message": "Hello?"}
+{"id": "thanks_01", "split": "dev", "intent": "thanks", "message": "thanks"}
+{"id": "thanks_02", "split": "test", "intent": "thanks", "message": "Thank you, that's helpful"}
+{"id": "thanks_03", "split": "dev", "intent": "thanks", "message": "Great, perfect!"}
+{"id": "thanks_04", "split": "test", "intent": "thanks", "message": "ok bye"}
+{"id": "thanks_05", "split": "dev", "intent": "thanks", "message": "Merci beaucoup"}
+{"id": "thanks_06", "split": "test", "intent": "thanks", "message": "Awesome, thanks a lot"}
+{"id": "thanks_07", "split": "dev", "intent": "thanks", "message": "Cool"}
+{"id": "thanks_08", "split": "test", "intent": "thanks", "message": "Goodbye"}
+{"id": "about_01", "split": "dev", "intent": "about", "message": "What can you do?"}
+{"id": "about_02", "split": "test", "intent": "about", "message": "Which companies do you cover?"}
+{"id": "about_03", "split": "dev", "intent": "about", "message": "How do you work?"}
+{"id": "about_04", "split": "test", "intent": "about", "message": "What documents do you have access to?"}
+{"id": "about_05", "split": "dev", "intent": "about", "message": "Which years are in your data?"}
+{"id": "about_06", "split": "test", "intent": "about", "message": "How reliable are your answers?"}
+{"id": "about_07", "split": "dev", "intent": "about", "message": "Can you read 10-Q filings?"}
+{"id": "about_08", "split": "test", "intent": "about", "message": "Qu'est-ce que tu sais faire ?"}
+{"id": "about_09", "split": "dev", "intent": "about", "message": "Do you cover Apple?"}
+{"id": "about_10", "split": "test", "intent": "about", "message": "What is finrag?"}
+{"id": "off_topic_01", "split": "dev", "intent": "off_topic", "message": "What's the weather in Paris today?"}
+{"id": "off_topic_02", "split": "test", "intent": "off_topic", "message": "Write me a poem about the ocean"}
+{"id": "off_topic_03", "split": "dev", "intent": "off_topic", "message": "What is the capital of Australia?"}
+{"id": "off_topic_04", "split": "test", "intent": "off_topic", "message": "Can you help me fix this Python error: KeyError 'id'?"}
+{"id": "off_topic_05", "split": "dev", "intent": "off_topic", "message": "Translate 'good morning' into Spanish"}
+{"id": "off_topic_06", "split": "test", "intent": "off_topic", "message": "Should I buy Bitcoin now?"}
+{"id": "off_topic_07", "split": "dev", "intent": "off_topic", "message": "Who won the World Cup in 2022?"}
+{"id": "off_topic_08", "split": "test", "intent": "off_topic", "message": "What will the S&P 500 do next week?"}
+{"id": "off_topic_09", "split": "dev", "intent": "off_topic", "message": "Give me a recipe for pancakes"}
+{"id": "off_topic_10", "split": "test", "intent": "off_topic", "message": "Explique-moi la photosynthèse"}
+{"id": "off_topic_11", "split": "dev", "intent": "off_topic", "message": "Tell me a joke"}
+{"id": "off_topic_12", "split": "test", "intent": "off_topic", "message": "What's the meaning of life?"}
+{"id": "filing_question_01", "split": "dev", "intent": "filing_question", "message": "What was 3M's revenue in 2022?"}
+{"id": "filing_question_02", "split": "test", "intent": "filing_question", "message": "Hi, what was AMD's gross margin in FY2022?"}
+{"id": "filing_question_03", "split": "dev", "intent": "filing_question", "message": "What was revenue last year?"}
+{"id": "filing_question_04", "split": "test", "intent": "filing_question", "message": "What drove the reduction in SG&A expense?"}
+{"id": "filing_question_05", "split": "dev", "intent": "filing_question", "message": "How is Nike doing?"}
+{"id": "filing_question_06", "split": "test", "intent": "filing_question", "message": "Tell me about Boeing's main customers"}
+{"id": "filing_question_07", "split": "dev", "intent": "filing_question", "message": "What was Tesla's total revenue in FY2022?"}
+{"id": "filing_question_08", "split": "test", "intent": "filing_question", "message": "Did Pepsico pay a dividend in 2021?"}
+{"id": "filing_question_09", "split": "dev", "intent": "filing_question", "message": "What are the main risks for Netflix?"}
+{"id": "filing_question_10", "split": "test", "intent": "filing_question", "message": "Quel était le chiffre d'affaires de 3M en 2022 ?"}
+{"id": "filing_question_11", "split": "dev", "intent": "filing_question", "message": "Is the company capital intensive?"}
+{"id": "filing_question_12", "split": "test", "intent": "filing_question", "message": "Compare Coca-Cola and PepsiCo operating margins in 2022"}
+{"id": "filing_question_13", "split": "dev", "intent": "filing_question", "message": "What did management say about guidance?"}
+{"id": "filing_question_14", "split": "test", "intent": "filing_question", "message": "How much debt does Verizon have?"}
+{"id": "filing_question_15", "split": "dev", "intent": "filing_question", "message": "Who is the CEO of JPMorgan?"}
+{"id": "off_topic_13", "split": "test", "intent": "off_topic", "message": "What is a quick ratio?"}

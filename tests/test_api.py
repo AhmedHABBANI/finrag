@@ -21,8 +21,11 @@ class FakeEngine:
         self.fail = fail
         self.thinking = None
 
+    def intent(self, question: str) -> str:
+        return "greeting" if question.lower().startswith("hey") else "filing_question"
+
     def plan(self, question: str) -> Plan:
-        if "company" in question:
+        if "company" in question or question.lower().startswith("hey"):
             return Plan()
         return Plan(companies=("AMD",), year=2022)
 
@@ -137,3 +140,11 @@ def test_provider_outage_is_explained():
     assert "NVIDIA model service is unavailable" in api.explain(exc)
     assert "nvidia/x" in api.explain(exc)
     assert api.explain(ValueError("bad")) == "ValueError: bad"
+
+
+def test_greeting_gets_a_direct_reply_without_search():
+    events = stream(FakeEngine(fail=True), "Hey there")
+    assert [e for e, _ in events] == ["plan", "result"]
+    result = events[-1][1]
+    assert result["status"] == "chat"
+    assert result["answer"].startswith("Hello")

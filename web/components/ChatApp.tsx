@@ -103,6 +103,9 @@ export default function ChatApp() {
   // The panel follows the latest question unless the user picked an earlier one.
   const turns = chat?.turns ?? [];
   const shown = turns.find((t) => t.id === focus?.turn) ?? turns.at(-1) ?? null;
+  // A greeting, an off-topic message or a request for the company read no filing: no panel.
+  const noSources = shown?.result?.status === "chat" || shown?.result?.status === "clarify";
+  const showPanel = panelOpen && !noSources;
   const onFocus = (turnId: string) => (source: Source | null, figure: string | null) => {
     setFocus({ turn: turnId, source, figure });
     setPanel(true);
@@ -152,11 +155,11 @@ export default function ChatApp() {
   }
 
   return (
-    <main className="chat" id="main" data-panel={panelOpen}>
+    <main className="chat" id="main" data-panel={showPanel}>
       <div className="thread">
         <header className="thread__head">
           <h1 title={chat.title}>{chat.title}</h1>
-          {!panelOpen && (
+          {!panelOpen && !noSources && (
             <button type="button" className="pill" onClick={() => setPanel(true)}>
               Sources
             </button>
@@ -198,7 +201,7 @@ export default function ChatApp() {
           </p>
         </div>
       </div>
-      {panelOpen && (
+      {showPanel && (
         <>
           <div className="sheet-scrim" onClick={() => setPanel(false)} aria-hidden="true" />
           <SourcesPanel
